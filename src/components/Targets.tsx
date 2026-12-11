@@ -1,11 +1,17 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Quaternion, TorusGeometry, Vector3 } from 'three';
+import { BufferGeometry, Quaternion, TorusGeometry, Vector3 } from 'three';
 import { mergeBufferGeometries } from 'three-stdlib';
 import { useFrame } from '@react-three/fiber';
 import { planePosition } from './Airplane';
 import useGameStore from '../store/store';
 
-function randomPoint(scale) {
+interface Target {
+  center: Vector3;
+  direction: Vector3;
+  hit: boolean;
+}
+
+function randomPoint(scale?: Vector3): Vector3 {
   return new Vector3(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1).multiply(
     scale || new Vector3(1, 1, 1)
   );
@@ -15,11 +21,11 @@ const TARGET_RAD = 0.15;
 
 export default function Targets() {
   const { targetsRemaining, setTargetsRemaining, gameRunning, setGameRunning } = useGameStore();
-  const [targets, setTargets] = useState([]);
+  const [targets, setTargets] = useState<Target[]>([]);
 
   useEffect(() => {
     if (gameRunning && targetsRemaining >= 9) {
-      const arr = [];
+      const arr: Target[] = [];
       for (let i = 0; i < targetsRemaining; i++) {
         arr.push({
           center: randomPoint(new Vector3(3, 0.5, 3)),
@@ -32,7 +38,7 @@ export default function Targets() {
   }, [targetsRemaining, gameRunning]);
 
   const geometry = useMemo(() => {
-    let geo;
+    let geo: BufferGeometry | null = null;
 
     targets.forEach((target) => {
       const torusGeo = new TorusGeometry(TARGET_RAD, 0.01, 5, 50);

@@ -8,7 +8,7 @@ import './index.css';
 import { Hud } from './components/Hud';
 import { Menu } from './components/Menu';
 
-ReactDOM.createRoot(document.getElementById('root')).render(
+ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <>
     {isMobile ? (
       <Box display='flex' justifyContent='center' alignItems='center' height='100%' width='100%'>

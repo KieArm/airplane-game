@@ -1,4 +1,3 @@
-/* eslint-disable no-empty-pattern */
 import { forwardRef, useMemo } from 'react';
 import { Uniform } from 'three';
 import { Effect } from 'postprocessing';
@@ -41,12 +40,12 @@ class MotionBlurImpl extends Effect {
   }
 
   update() {
-    this.uniforms.get('strength').value = turbo * 10;
+    const strength = this.uniforms.get('strength');
+    if (strength) strength.value = turbo * 10;
   }
 }
 
-export const MotionBlur = forwardRef(({}, ref) => {
-  MotionBlur.displayName = 'MotionBlur';
+export const MotionBlur = forwardRef<MotionBlurImpl>(function MotionBlur(_props, ref) {
   const effect = useMemo(() => new MotionBlurImpl(), []);
   return <primitive ref={ref} object={effect} dispose={null} />;
 });

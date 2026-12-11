@@ -1,10 +1,11 @@
+import type { PerspectiveCamera, Vector3 } from 'three';
 import useGameStore from '../store/store';
 
-function easeOutQuad(x) {
+function easeOutQuad(x: number): number {
   return 1 - (1 - x) * (1 - x);
 }
 
-export let controls = {};
+export const controls: Record<string, boolean> = {};
 
 window.addEventListener('keydown', (e) => {
   controls[e.key.toLowerCase()] = true;
@@ -14,15 +15,22 @@ window.addEventListener('keyup', (e) => {
   controls[e.key.toLowerCase()] = false;
 });
 
-let maxVelocity = 0.01;
+const maxVelocity = 0.01;
 let jawVelocity = 0;
 let yawVelocity = 0;
 let pitchVelocity = 0;
 export let turbo = 0;
 
-export function updatePlaneAxis(x, y, z, planePosition, camera, planeSpeed) {
+export function updatePlaneAxis(
+  x: Vector3,
+  y: Vector3,
+  z: Vector3,
+  planePosition: Vector3,
+  camera: PerspectiveCamera,
+  planeSpeed: number
+): void {
   if (planeSpeed == 0) {
-    return null;
+    return;
   }
 
   jawVelocity *= 0.75;
@@ -100,7 +108,7 @@ export function updatePlaneAxis(x, y, z, planePosition, camera, planeSpeed) {
   }
 
   turbo = Math.min(Math.max(turbo, 0), 1);
-  let turboSpeed = easeOutQuad(turbo) * 0.03;
+  const turboSpeed = easeOutQuad(turbo) * 0.03;
   useGameStore.setState({ speed: planeSpeed });
 
   camera.fov = 45 + turboSpeed * 900;

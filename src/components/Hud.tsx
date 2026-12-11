@@ -10,7 +10,7 @@ import useGameStore from '../store/store';
 export const Hud = () => {
   const { targetsRemaining, speed, turboing, gameRunning, music, setMusic, sound, setSound } = useGameStore();
   let airplaneSpeed = '100';
-  if (speed < '0.001') {
+  if (speed < 0.001) {
     airplaneSpeed = '50';
   }
   if (turboing) {
