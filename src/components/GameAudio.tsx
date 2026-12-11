@@ -9,6 +9,13 @@ import { plane } from '../flight/planeState';
 import { TURBO_SPEED } from '../flight/flightModel';
 
 const MUSIC_VOLUME = 0.3;
+const MUSIC_URL = './sounds/the-arplands.mp3';
+/**
+ * Where the track's 144 s sit in the decoded MP3, seconds. MP3 encoding adds 1105 samples (at
+ * 48 kHz) of silence in front and pads the end, so looping the whole buffer would stutter.
+ */
+const MUSIC_LOOP_START = 1105 / 48000;
+const MUSIC_LOOP_END = MUSIC_LOOP_START + 144;
 
 interface Tracks {
   listener: AudioListener;
@@ -37,7 +44,7 @@ export default function GameAudio() {
 
   const camera = useThree((s) => s.camera);
   const [tracks] = useState(createTracks);
-  const musicBuffer = useLoader(AudioLoader, './sounds/outer-space.mp3');
+  const musicBuffer = useLoader(AudioLoader, MUSIC_URL);
 
   useEffect(() => {
     connectSfx(tracks.listener.context, tracks.listener.getInput());
@@ -57,6 +64,8 @@ export default function GameAudio() {
   useEffect(() => {
     tracks.music.setBuffer(musicBuffer);
     tracks.music.setLoop(true);
+    tracks.music.setLoopStart(MUSIC_LOOP_START);
+    tracks.music.setLoopEnd(MUSIC_LOOP_END);
     tracks.music.setVolume(MUSIC_VOLUME);
   }, [tracks, musicBuffer]);
 

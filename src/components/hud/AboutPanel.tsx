@@ -44,8 +44,11 @@ export function AboutPanel({ onBack }: { onBack: () => void }) {
             <ExternalLink href='http://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</ExternalLink>
           </Credit>
           <Credit>Targets made in Blender</Credit>
-          <Credit>Music and engine sound from free online libraries</Credit>
-          <Credit>Sound effects synthesised in the browser</Credit>
+          <Credit>
+            Music: The Arplands by{' '}
+            <ExternalLink href='https://opengameart.org/content/the-arplands'>LordZintick</ExternalLink>, CC0
+          </Credit>
+          <Credit>Engine and sound effects synthesised in the browser</Credit>
           <Credit>Built with React, three.js and React Three Fiber</Credit>
         </Box>
       </Box>
