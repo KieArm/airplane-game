@@ -38,7 +38,7 @@ function instantiate(scene: Object3D): Instance {
 }
 
 function TargetModel({ index, kind }: { index: number; kind: TargetKind }) {
-  const { scene } = useGLTF(MODEL_URLS[kind]);
+  const { scene } = useGLTF(MODEL_URLS[kind], false);
   const instance = useMemo(() => instantiate(scene), [scene]);
   const group = useRef<Group>(null);
   const appliedColor = useRef('');
@@ -86,4 +86,5 @@ export default function TargetModels() {
   );
 }
 
-for (const url of Object.values(MODEL_URLS)) useGLTF.preload(url);
+// Not Draco-compressed: false keeps drei from pointing its shared decoder at its CDN default.
+for (const url of Object.values(MODEL_URLS)) useGLTF.preload(url, false);

@@ -16,7 +16,7 @@ type TerrainGLTF = GLTF & {
 // unused and its compression needed a decoder fetched at load), reshaped into a natural coastline,
 // rebuilt as a dense detailed mesh in world space, shaded procedurally with baked mountain shadows.
 export default function IcyTerrain() {
-  const { nodes } = useGLTF('./models/terrain/island.glb') as TerrainGLTF;
+  const { nodes } = useGLTF('./models/terrain/island.glb', false) as TerrainGLTF;
   const { terrain, noiseMap, material } = getIslandAssets(nodes.Object_2.geometry);
   // Low quality draws a lighter mesh; collision still uses the full grid (they differ by a metre or two).
   const lowQuality = useGameStore((s) => s.settings.quality === 'low');
@@ -36,4 +36,5 @@ export default function IcyTerrain() {
   );
 }
 
-useGLTF.preload('./models/terrain/island.glb');
+// Not Draco-compressed: false keeps drei from pointing its shared decoder at its CDN default.
+useGLTF.preload('./models/terrain/island.glb', false);

@@ -28,6 +28,10 @@ type PlaneGLTF = GLTF & {
 };
 
 const PROPELLER_ACTION = 'propeler|propeler|propeler|propelerAction|propeler|propelerAction';
+const MODEL_URL = './models/p-51/scene.glb';
+/** The model is Draco-compressed; its decoder is served from our own site (copied from three.js),
+ * not fetched from Google's CDN, which is drei's default. */
+const DRACO_DECODER_PATH = './draco/';
 
 const planeMatrix = new Matrix4();
 
@@ -35,7 +39,7 @@ const planeMatrix = new Matrix4();
 export default function Airplane() {
   const flying = useGameStore((s) => s.phase === 'playing');
   const group = useRef<Group>(null);
-  const { nodes, materials, animations } = useGLTF('./models/p-51/scene.glb') as PlaneGLTF;
+  const { nodes, materials, animations } = useGLTF(MODEL_URL, DRACO_DECODER_PATH) as PlaneGLTF;
   const { actions } = useAnimations(animations, group);
 
   useEffect(() => {
@@ -107,4 +111,4 @@ export default function Airplane() {
   );
 }
 
-useGLTF.preload('./models/p-51/scene.glb');
+useGLTF.preload(MODEL_URL, DRACO_DECODER_PATH);

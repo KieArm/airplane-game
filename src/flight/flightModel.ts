@@ -15,7 +15,7 @@ import useGameStore from '../store/store';
 
 export const CRUISE_SPEED = 48;
 const BRAKE_SPEED = 26;
-const TURBO_SPEED = 85;
+export const TURBO_SPEED = 85;
 const STALL_SPEED = 22;
 const GRAVITY = 9.81;
 /** How quickly airspeed closes on the throttle target (per second). */

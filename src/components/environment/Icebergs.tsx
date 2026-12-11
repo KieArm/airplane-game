@@ -10,7 +10,7 @@ const MODEL_URL = './models/props/icebergs.glb';
 const SHAPE_NODES = ['Iceberg_0', 'Iceberg_1', 'Iceberg_2'] as const;
 
 export default function Icebergs() {
-  const { nodes } = useGLTF(MODEL_URL) as IcebergGLTF;
+  const { nodes } = useGLTF(MODEL_URL, false) as IcebergGLTF;
   return (
     <>
       {icebergs.map((berg, i) => {
@@ -32,4 +32,5 @@ export default function Icebergs() {
   );
 }
 
-useGLTF.preload(MODEL_URL);
+// Not Draco-compressed: false keeps drei from pointing its shared decoder at its CDN default.
+useGLTF.preload(MODEL_URL, false);
