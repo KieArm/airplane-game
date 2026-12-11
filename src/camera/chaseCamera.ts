@@ -21,6 +21,15 @@ const turnAround = new Matrix4().makeRotationY(Math.PI);
 const offset = new Matrix4().makeTranslation(0, 1.8, 36);
 const cameraMatrix = new Matrix4();
 
+/** Screen shake, in metres of camera jitter; decays quickly. */
+let shake = 0;
+const SHAKE_DECAY = 6;
+const MAX_SHAKE = 3;
+
+export function addCameraShake(amount: number): void {
+  shake = Math.min(shake + amount, MAX_SHAKE);
+}
+
 export function snapChaseCamera(): void {
   planeRotation.makeBasis(plane.left, plane.up, plane.forward);
   delayedQuaternion.setFromRotationMatrix(planeRotation);
@@ -39,8 +48,15 @@ export function updateChaseCamera(camera: PerspectiveCamera, dt: number): void {
     .multiply(turnAround)
     .multiply(offset);
 
-  // Keep the camera out of the hillside when flying low.
   const e = cameraMatrix.elements;
+  if (shake > 0.01) {
+    e[12] += (Math.random() - 0.5) * shake;
+    e[13] += (Math.random() - 0.5) * shake;
+    e[14] += (Math.random() - 0.5) * shake;
+    shake *= Math.exp(-SHAKE_DECAY * dt);
+  }
+
+  // Keep the camera out of the hillside when flying low.
   e[13] = Math.max(e[13], groundHeight(e[12], e[14]) + CAMERA_CLEARANCE);
 
   camera.matrixAutoUpdate = false;

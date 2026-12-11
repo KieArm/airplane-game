@@ -121,7 +121,7 @@ export function updateFlight(dt: number): boolean {
   } else {
     plane.turbo = approach(plane.turbo, 0, TURBO_DECAY_RATE, dt);
   }
-  const throttleSpeed = isKeyDown(' ') ? BRAKE_SPEED : CRUISE_SPEED;
+  const throttleSpeed = isKeyDown('x') ? BRAKE_SPEED : CRUISE_SPEED;
   const targetSpeed = throttleSpeed + (TURBO_SPEED - throttleSpeed) * easeOutQuad(plane.turbo);
 
   // Airspeed: thrust/drag pull it towards the target; gravity along the nose adds or removes speed.

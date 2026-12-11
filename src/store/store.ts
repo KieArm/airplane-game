@@ -1,38 +1,77 @@
 import { create } from 'zustand';
 
-export type GamePhase = 'menu' | 'playing' | 'crashed' | 'complete';
+export type GamePhase = 'menu' | 'playing' | 'crashed' | 'timeUp';
 
-// UI-facing game state only. Per-frame flight data lives in `flight/planeState` so it never
-// triggers React renders; the HUD gets a rounded airspeed that only changes when it actually changes.
+const BEST_SCORE_KEY = 'airplane-game:best';
+
+function loadBest(): number {
+  const stored = Number(window.localStorage.getItem(BEST_SCORE_KEY));
+  return Number.isFinite(stored) ? stored : 0;
+}
+
+// UI-facing game state only. Per-frame data (plane, targets, bullets) lives in plain modules so
+// frames never trigger React renders; values here change only when the HUD should change.
 interface GameState {
   phase: GamePhase;
   setPhase: (value: GamePhase) => void;
-  targetsRemaining: number;
-  setTargetsRemaining: (value: number) => void;
+  /** Increments for every new run, so a restart mid-run still resets everything. */
+  runId: number;
+  startRun: () => void;
+  /** Label of the course seed (today's date, or the URL's `seed`). */
+  seed: string;
+  setSeed: (value: string) => void;
+  score: number;
+  /** Whole seconds left on the clock. */
+  timeLeft: number;
+  multiplier: number;
+  /** Metres to the active ring. */
+  ringDistance: number;
+  best: number;
+  /** Saves the run's score as the best if it beats it. Returns true for a new best. */
+  submitScore: () => boolean;
+  newBest: boolean;
   /** Displayed airspeed in km/h. */
   airspeed: number;
-  setAirspeed: (value: number) => void;
   outOfBounds: boolean;
-  setOutOfBounds: (value: boolean) => void;
   music: boolean;
   setMusic: (value: boolean) => void;
   sound: boolean;
   setSound: (value: boolean) => void;
 }
 
-const useGameStore = create<GameState>((set) => ({
+const useGameStore = create<GameState>((set, get) => ({
   phase: 'menu',
   setPhase: (value) => set({ phase: value }),
-  targetsRemaining: 9,
-  setTargetsRemaining: (value) => set({ targetsRemaining: value }),
+  runId: 0,
+  startRun: () => set((s) => ({ phase: 'playing', runId: s.runId + 1, newBest: false })),
+  seed: '',
+  setSeed: (value) => set({ seed: value }),
+  score: 0,
+  timeLeft: 0,
+  multiplier: 1,
+  ringDistance: 0,
+  best: loadBest(),
+  submitScore: () => {
+    const { score, best } = get();
+    const newBest = score > best;
+    if (newBest) window.localStorage.setItem(BEST_SCORE_KEY, String(score));
+    set({ best: Math.max(score, best), newBest });
+    return newBest;
+  },
+  newBest: false,
   airspeed: 0,
-  setAirspeed: (value) => set({ airspeed: value }),
   outOfBounds: false,
-  setOutOfBounds: (value) => set({ outOfBounds: value }),
   music: true,
   setMusic: (value) => set({ music: value }),
   sound: true,
   setSound: (value) => set({ sound: value }),
 }));
+
+/** Sets store values only when they differ, so per-frame publishing doesn't re-render anything. */
+export function publish(values: Partial<GameState>): void {
+  const state = useGameStore.getState();
+  const changed = (Object.keys(values) as (keyof GameState)[]).some((key) => state[key] !== values[key]);
+  if (changed) useGameStore.setState(values);
+}
 
 export default useGameStore;

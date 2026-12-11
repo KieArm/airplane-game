@@ -2,13 +2,10 @@ import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF, useAnimations } from '@react-three/drei';
 import { Matrix4 } from 'three';
-import type { Group, Material, Mesh, PerspectiveCamera } from 'three';
+import type { Group, Material, Mesh } from 'three';
 import type { GLTF } from 'three-stdlib';
-import { CRUISE_SPEED, updateFlight } from '../flight/flightModel';
-import { plane, resetPlane } from '../flight/planeState';
-import { hasHitGround, startCrash, updateCrash } from '../flight/crash';
+import { plane } from '../flight/planeState';
 import { PLANE_MODEL_SCALE } from '../world/worldConfig';
-import { snapChaseCamera, updateChaseCamera } from '../camera/chaseCamera';
 import useGameStore from '../store/store';
 
 type PlaneGLTF = GLTF & {
@@ -31,63 +28,30 @@ type PlaneGLTF = GLTF & {
 };
 
 const PROPELLER_ACTION = 'propeler|propeler|propeler|propelerAction|propeler|propelerAction';
-/** Longest frame we simulate in one step, so a tab switch doesn't teleport the plane. */
-const MAX_FRAME_SECONDS = 0.1;
 
 const planeMatrix = new Matrix4();
 
-function publishHud(outOfBounds: boolean): void {
-  const store = useGameStore.getState();
-  const airspeed = Math.round((plane.airspeed * 3.6) / 5) * 5;
-  if (airspeed !== store.airspeed) store.setAirspeed(airspeed);
-  if (outOfBounds !== store.outOfBounds) store.setOutOfBounds(outOfBounds);
-}
-
+// Draws the plane wherever the flight model (driven by GameLoop) has put it.
 export default function Airplane() {
-  const phase = useGameStore((s) => s.phase);
+  const flying = useGameStore((s) => s.phase === 'playing');
   const group = useRef<Group>(null);
   const { nodes, materials, animations } = useGLTF('./models/p-51/scene.glb') as PlaneGLTF;
   const { actions } = useAnimations(animations, group);
 
   useEffect(() => {
     const propeller = actions[PROPELLER_ACTION];
-    if (phase === 'playing') {
-      resetPlane(CRUISE_SPEED);
-      snapChaseCamera();
-      propeller?.play();
-    } else if (phase === 'menu') {
-      resetPlane(0);
-      snapChaseCamera();
-      propeller?.stop();
-    } else {
-      propeller?.stop();
-    }
-  }, [actions, phase]);
+    if (flying) propeller?.play();
+    else propeller?.stop();
+  }, [actions, flying]);
 
-  useFrame(({ camera }, delta) => {
+  useFrame(() => {
     if (!group.current) return;
-    const dt = Math.min(delta, MAX_FRAME_SECONDS);
-
-    if (phase === 'playing') {
-      const outOfBounds = updateFlight(dt);
-      publishHud(outOfBounds);
-      if (hasHitGround()) {
-        startCrash();
-        publishHud(false);
-        useGameStore.getState().setPhase('crashed');
-      }
-    } else if (phase === 'crashed') {
-      updateCrash(dt);
-    }
-
     planeMatrix
       .makeBasis(plane.left, plane.up, plane.forward)
       .setPosition(plane.position.x, plane.position.y, plane.position.z);
     group.current.matrixAutoUpdate = false;
     group.current.matrix.copy(planeMatrix);
     group.current.matrixWorldNeedsUpdate = true;
-
-    updateChaseCamera(camera as PerspectiveCamera, dt);
   });
 
   return (

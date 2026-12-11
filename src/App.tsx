@@ -4,8 +4,14 @@ import WorldSky from './components/environment/WorldSky';
 import SunLight from './components/environment/SunLight';
 import Sea from './components/environment/Sea';
 import IcyTerrain from './components/IcyTerrain';
+import GameLoop from './components/GameLoop';
 import Airplane from './components/Airplane';
-import Targets from './components/Targets';
+import TargetModels from './components/TargetModels';
+import RingView from './components/RingView';
+import GuideArrow from './components/GuideArrow';
+import Crosshair from './components/Crosshair';
+import BulletTracers from './components/BulletTracers';
+import DebrisChunks from './components/DebrisChunks';
 import GameAudio from './components/GameAudio';
 import { MotionBlur } from './components/MotionBlur';
 
@@ -16,10 +22,17 @@ export default function App() {
       <SunLight />
       <PerspectiveCamera makeDefault near={2} far={20000} />
 
+      {/* GameLoop first: its frame callback updates the state everything below draws. */}
+      <GameLoop />
       <IcyTerrain />
       <Sea />
       <Airplane />
-      <Targets />
+      <TargetModels />
+      <RingView />
+      <GuideArrow />
+      <Crosshair />
+      <BulletTracers />
+      <DebrisChunks />
       <GameAudio />
 
       <EffectComposer>

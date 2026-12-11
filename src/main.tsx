@@ -5,8 +5,8 @@ import { Box, Typography } from '@mui/material';
 import { Canvas } from '@react-three/fiber';
 import App from './App.jsx';
 import './index.css';
-import { Hud } from './components/Hud';
-import { Menu } from './components/Menu';
+import { Hud } from './components/hud/Hud';
+import { Menu } from './components/hud/Menu';
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <>

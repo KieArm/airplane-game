@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLoader, useThree } from '@react-three/fiber';
 import { Audio, AudioListener, AudioLoader } from 'three';
 import useGameStore from '../store/store';
+import { connectSfx, setSfxEnabled } from '../audio/sfx';
 
 const MUSIC_VOLUME = 0.3;
 const ENGINE_VOLUME = 0.5;
@@ -32,6 +33,14 @@ export default function GameAudio() {
   const camera = useThree((s) => s.camera);
   const [tracks] = useState(createTracks);
   const [musicBuffer, engineBuffer] = useLoader(AudioLoader, ['./sounds/outer-space.mp3', './sounds/propeller.mp3']);
+
+  useEffect(() => {
+    connectSfx(tracks.listener.context, tracks.listener.getInput());
+  }, [tracks]);
+
+  useEffect(() => {
+    setSfxEnabled(sound);
+  }, [sound]);
 
   useEffect(() => {
     camera.add(tracks.listener);
