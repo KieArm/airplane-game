@@ -3,6 +3,7 @@ import { isKeyDown } from '../input/keyboard';
 import { plane } from './planeState';
 import { easeOutQuad } from './easing';
 import { BOUNDARY_RADIUS } from '../world/worldConfig';
+import useGameStore from '../store/store';
 
 // Arcade flight: no rigid-body physics, just a few rules that give the plane weight.
 // - Airspeed chases a throttle target (cruise, brake or turbo), and gravity along the nose
@@ -12,17 +13,22 @@ import { BOUNDARY_RADIUS } from '../world/worldConfig';
 // - Banking turns the plane (bank-to-turn), so roll + pull is how you turn, like a real plane.
 // All rates are per second, so the feel is the same at any frame rate.
 
-export const CRUISE_SPEED = 70;
-const BRAKE_SPEED = 40;
-const TURBO_SPEED = 150;
-const STALL_SPEED = 38;
+export const CRUISE_SPEED = 48;
+const BRAKE_SPEED = 26;
+const TURBO_SPEED = 85;
+const STALL_SPEED = 22;
 const GRAVITY = 9.81;
 /** How quickly airspeed closes on the throttle target (per second). */
 const THRUST_RESPONSE = 0.35;
+/** How quickly speed above the target (after turbo or a dive) bleeds off (per second). */
+const DRAG_RESPONSE = 0.9;
 /** Engine acceleration caps, m/s². Cruise thrust is below g, so a vertical climb bleeds speed and ends in a stall (turbo can hold one). */
 const MAX_THRUST_ACCELERATION = 5;
-const MAX_TURBO_THRUST_ACCELERATION = 16;
+const MAX_TURBO_THRUST_ACCELERATION = 10;
 const MAX_DRAG_DECELERATION = 15;
+/** The brake is an arcade airbrake: it bites immediately rather than waiting on drag. */
+const BRAKE_RESPONSE = 2.5;
+const MAX_BRAKE_DECELERATION = 30;
 /** Fastest sink rate with no lift at all. */
 const MAX_SINK_RATE = 30;
 
@@ -40,7 +46,7 @@ const STALL_NOSE_DROP = 1.2;
 /** How hard the boundary steers the plane back, radians per second. */
 const BOUNDARY_TURN_RATE = 0.6;
 
-const TURBO_CHARGE_RATE = 1.2;
+const TURBO_CHARGE_RATE = 0.8;
 const TURBO_DECAY_RATE = 3;
 
 const WORLD_UP = new Vector3(0, 1, 0);
@@ -87,7 +93,8 @@ export function updateFlight(dt: number): boolean {
 
   // Controls: keys set target rates; rates ease towards them.
   const rollInput = (isKeyDown('d') ? 1 : 0) - (isKeyDown('a') ? 1 : 0);
-  const pitchInput = (isKeyDown('w') ? 1 : 0) - (isKeyDown('s') ? 1 : 0);
+  const pitchDirection = useGameStore.getState().settings.invertPitch ? -1 : 1;
+  const pitchInput = ((isKeyDown('w') ? 1 : 0) - (isKeyDown('s') ? 1 : 0)) * pitchDirection;
   const yawInput = (isKeyDown('q') ? 1 : 0) - (isKeyDown('e') ? 1 : 0);
   plane.rollRate = approach(plane.rollRate, rollInput * MAX_ROLL_RATE * authority, CONTROL_RESPONSE, dt);
   plane.pitchRate = approach(plane.pitchRate, pitchInput * MAX_PITCH_RATE * authority, CONTROL_RESPONSE, dt);
@@ -121,12 +128,16 @@ export function updateFlight(dt: number): boolean {
   } else {
     plane.turbo = approach(plane.turbo, 0, TURBO_DECAY_RATE, dt);
   }
-  const throttleSpeed = isKeyDown('x') ? BRAKE_SPEED : CRUISE_SPEED;
+  const braking = isKeyDown('x');
+  const throttleSpeed = braking ? BRAKE_SPEED : CRUISE_SPEED;
   const targetSpeed = throttleSpeed + (TURBO_SPEED - throttleSpeed) * easeOutQuad(plane.turbo);
 
   // Airspeed: thrust/drag pull it towards the target; gravity along the nose adds or removes speed.
   const maxThrust = MAX_THRUST_ACCELERATION + (MAX_TURBO_THRUST_ACCELERATION - MAX_THRUST_ACCELERATION) * plane.turbo;
-  const thrust = Math.min(Math.max((targetSpeed - plane.airspeed) * THRUST_RESPONSE, -MAX_DRAG_DECELERATION), maxThrust);
+  const overspeed = plane.airspeed > targetSpeed;
+  const response = braking ? BRAKE_RESPONSE : overspeed ? DRAG_RESPONSE : THRUST_RESPONSE;
+  const maxDeceleration = braking ? MAX_BRAKE_DECELERATION : MAX_DRAG_DECELERATION;
+  const thrust = Math.min(Math.max((targetSpeed - plane.airspeed) * response, -maxDeceleration), maxThrust);
   plane.airspeed += thrust * dt;
   plane.airspeed = Math.max(0, plane.airspeed - GRAVITY * plane.forward.y * dt);
 

@@ -1,27 +1,82 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { TorusGeometry } from 'three';
-import type { Mesh } from 'three';
-import { RING_RADIUS, RING_TUBE, ring } from '../game/rings';
+import { AdditiveBlending, CircleGeometry, CylinderGeometry, TorusGeometry } from 'three';
+import type { Group } from 'three';
+import type { Ring } from '../game/rings';
+import { RING_RADIUS, RING_TUBE, activeRing, nextRing } from '../game/rings';
 import useGameStore from '../store/store';
 
-/** The active ring: glowing gold, with a slow pulse so it catches the eye at distance. */
+/** Height of the light beam above the active ring, so it can be spotted from far away. */
+const BEAM_HEIGHT = 700;
+
+interface Geometries {
+  torus: TorusGeometry;
+  disc: CircleGeometry;
+  beam: CylinderGeometry;
+}
+
+function useRingGeometries(): Geometries {
+  const geometries = useMemo<Geometries>(() => {
+    const beam = new CylinderGeometry(2.5, 2.5, BEAM_HEIGHT, 12, 1, true);
+    beam.translate(0, BEAM_HEIGHT / 2, 0);
+    return {
+      torus: new TorusGeometry(RING_RADIUS, RING_TUBE, 16, 72),
+      disc: new CircleGeometry(RING_RADIUS - RING_TUBE, 48),
+      beam,
+    };
+  }, []);
+  useEffect(
+    () => () => {
+      geometries.torus.dispose();
+      geometries.disc.dispose();
+      geometries.beam.dispose();
+    },
+    [geometries]
+  );
+  return geometries;
+}
+
+function placeAt(group: Group | null, ring: Ring): void {
+  if (!group) return;
+  group.position.copy(ring.centre);
+  group.quaternion.copy(ring.rotation);
+}
+
+/** The active ring (bright, pulsing, with a beam of light above it) and a dim preview of the next. */
 export default function RingView() {
-  const playing = useGameStore((s) => s.phase === 'playing');
-  const mesh = useRef<Mesh>(null);
-  const geometry = useMemo(() => new TorusGeometry(RING_RADIUS, RING_TUBE, 12, 64), []);
-  useEffect(() => () => geometry.dispose(), [geometry]);
+  const playing = useGameStore((s) => s.phase === 'playing' || s.phase === 'paused');
+  const active = useRef<Group>(null);
+  const next = useRef<Group>(null);
+  const beam = useRef<Group>(null);
+  const { torus, disc, beam: beamGeometry } = useRingGeometries();
 
   useFrame(({ clock }) => {
-    if (!mesh.current) return;
-    mesh.current.position.copy(ring.centre);
-    mesh.current.quaternion.copy(ring.rotation);
-    mesh.current.scale.setScalar(1 + Math.sin(clock.elapsedTime * 4) * 0.04);
+    placeAt(active.current, activeRing);
+    placeAt(next.current, nextRing);
+    if (active.current) active.current.scale.setScalar(1 + Math.sin(clock.elapsedTime * 4) * 0.04);
+    if (beam.current) beam.current.position.copy(activeRing.centre);
   });
 
   return (
-    <mesh ref={mesh} geometry={geometry} visible={playing}>
-      <meshStandardMaterial color='#ffc94a' emissive='#ffb020' emissiveIntensity={2.5} toneMapped={false} />
-    </mesh>
+    <group visible={playing}>
+      <group ref={active}>
+        <mesh geometry={torus}>
+          <meshStandardMaterial color='#ffc94a' emissive='#ffb020' emissiveIntensity={3} toneMapped={false} />
+        </mesh>
+        <mesh geometry={disc}>
+          <meshBasicMaterial color='#ffd970' transparent opacity={0.12} side={2} depthWrite={false} blending={AdditiveBlending} toneMapped={false} />
+        </mesh>
+      </group>
+      <group ref={beam}>
+        <mesh geometry={beamGeometry}>
+          <meshBasicMaterial color='#ffcc55' transparent opacity={0.18} side={2} depthWrite={false} blending={AdditiveBlending} fog={false} toneMapped={false} />
+        </mesh>
+      </group>
+      <group ref={next} scale={0.8}>
+        <mesh geometry={torus}>
+          <meshStandardMaterial color='#9fb7c9' emissive='#6f8aa0' emissiveIntensity={0.6} transparent opacity={0.6} />
+        </mesh>
+      </group>
+    </group>
   );
 }

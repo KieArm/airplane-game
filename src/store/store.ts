@@ -1,6 +1,8 @@
 import { create } from 'zustand';
+import type { Settings } from './settings';
+import { loadSettings, saveSettings } from './settings';
 
-export type GamePhase = 'menu' | 'playing' | 'crashed' | 'timeUp';
+export type GamePhase = 'menu' | 'playing' | 'paused' | 'crashed' | 'timeUp';
 
 const BEST_SCORE_KEY = 'airplane-game:best';
 
@@ -24,8 +26,6 @@ interface GameState {
   /** Whole seconds left on the clock. */
   timeLeft: number;
   multiplier: number;
-  /** Metres to the active ring. */
-  ringDistance: number;
   best: number;
   /** Saves the run's score as the best if it beats it. Returns true for a new best. */
   submitScore: () => boolean;
@@ -33,10 +33,10 @@ interface GameState {
   /** Displayed airspeed in km/h. */
   airspeed: number;
   outOfBounds: boolean;
-  music: boolean;
-  setMusic: (value: boolean) => void;
-  sound: boolean;
-  setSound: (value: boolean) => void;
+  settings: Settings;
+  updateSettings: (changes: Partial<Settings>) => void;
+  /** Pauses a run in progress, or resumes a paused one. */
+  togglePause: () => void;
 }
 
 const useGameStore = create<GameState>((set, get) => ({
@@ -49,7 +49,6 @@ const useGameStore = create<GameState>((set, get) => ({
   score: 0,
   timeLeft: 0,
   multiplier: 1,
-  ringDistance: 0,
   best: loadBest(),
   submitScore: () => {
     const { score, best } = get();
@@ -61,10 +60,17 @@ const useGameStore = create<GameState>((set, get) => ({
   newBest: false,
   airspeed: 0,
   outOfBounds: false,
-  music: true,
-  setMusic: (value) => set({ music: value }),
-  sound: true,
-  setSound: (value) => set({ sound: value }),
+  settings: loadSettings(),
+  updateSettings: (changes) => {
+    const settings = { ...get().settings, ...changes };
+    saveSettings(settings);
+    set({ settings });
+  },
+  togglePause: () => {
+    const { phase } = get();
+    if (phase === 'playing') set({ phase: 'paused' });
+    else if (phase === 'paused') set({ phase: 'playing' });
+  },
 }));
 
 /** Sets store values only when they differ, so per-frame publishing doesn't re-render anything. */

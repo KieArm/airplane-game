@@ -7,6 +7,9 @@ import App from './App.jsx';
 import './index.css';
 import { Hud } from './components/hud/Hud';
 import { Menu } from './components/hud/Menu';
+import { devShotName } from './dev/devShot';
+
+const showOverlay = devShotName() === null;
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <>
@@ -25,8 +28,8 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
             <App />
           </Suspense>
         </Canvas>
-        <Hud />
-        <Menu />
+        {showOverlay && <Hud />}
+        {showOverlay && <Menu />}
       </>
     )}
   </>

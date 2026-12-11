@@ -1,62 +1,88 @@
-import type { MouseEvent } from 'react';
-import { Box, Button, Typography } from '@mui/material';
+import { useEffect, useState } from 'react';
+import { Typography } from '@mui/material';
 import useGameStore from '../../store/store';
-import type { GamePhase } from '../../store/store';
+import type { MenuAction } from './MenuScreen';
+import { MenuScreen } from './MenuScreen';
+import { SettingsPanel } from './SettingsPanel';
+import { AboutPanel } from './AboutPanel';
 import { Keycap } from './Keycap';
-import { glassPanel } from './glass';
 
-const SCREENS: Record<Exclude<GamePhase, 'playing'>, { title: string; action: string; key: string }> = {
-  menu: { title: 'Airplane Game', action: 'Start', key: 'Enter' },
-  crashed: { title: 'Crashed!', action: 'Try again', key: 'R' },
-  timeUp: { title: "Time's up!", action: 'Play again', key: 'R' },
-};
+type SubScreen = 'main' | 'settings' | 'about';
 
+function KeyHint({ keys }: { keys: string }) {
+  return (
+    <Typography variant='caption' sx={{ opacity: 0.8 }}>
+      Keyboard: <Keycap label={keys} wide={keys.length > 1} />
+    </Typography>
+  );
+}
+
+/** The title screen, pause menu and results screen, each with Settings and About. */
 export const Menu = () => {
   const phase = useGameStore((s) => s.phase);
   const startRun = useGameStore((s) => s.startRun);
+  const togglePause = useGameStore((s) => s.togglePause);
+  const setPhase = useGameStore((s) => s.setPhase);
   const score = useGameStore((s) => s.score);
   const best = useGameStore((s) => s.best);
   const newBest = useGameStore((s) => s.newBest);
   const seed = useGameStore((s) => s.seed);
+  const [screen, setScreen] = useState<SubScreen>('main');
+
+  useEffect(() => setScreen('main'), [phase]);
 
   if (phase === 'playing') return null;
-  const start = (e: MouseEvent<HTMLButtonElement>) => {
-    startRun();
-    // Blur, so Space (fire) can't press the button again later.
-    e.currentTarget.blur();
-  };
-  const { title, action, key } = SCREENS[phase];
-  const showResult = phase !== 'menu';
+  const back = () => setScreen('main');
+  if (screen === 'settings') return <SettingsPanel onBack={back} />;
+  if (screen === 'about') return <AboutPanel onBack={back} />;
+
+  const extras: MenuAction[] = [
+    { label: 'Settings', onClick: () => setScreen('settings') },
+    { label: 'About', onClick: () => setScreen('about') },
+  ];
+
+  if (phase === 'paused') {
+    return (
+      <MenuScreen
+        title='Paused'
+        actions={[
+          { label: 'Resume', onClick: togglePause, primary: true },
+          { label: 'Restart', onClick: startRun },
+          ...extras,
+          { label: 'Quit to title', onClick: () => setPhase('menu') },
+        ]}
+      >
+        <KeyHint keys='Esc' />
+      </MenuScreen>
+    );
+  }
+
+  if (phase === 'crashed' || phase === 'timeUp') {
+    return (
+      <MenuScreen
+        title={phase === 'crashed' ? 'Crashed!' : "Time's up!"}
+        actions={[
+          { label: 'Play again', onClick: startRun, primary: true },
+          { label: 'Title screen', onClick: () => setPhase('menu') },
+        ]}
+      >
+        <Typography sx={{ fontSize: 22 }}>{score.toLocaleString()} points</Typography>
+        <Typography variant='body2'>{newBest ? 'New best!' : `Best: ${best.toLocaleString()}`}</Typography>
+        <KeyHint keys='R' />
+      </MenuScreen>
+    );
+  }
 
   return (
-    <Box
-      sx={{ ...glassPanel, position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', minWidth: 300 }}
-      textAlign='center'
-      p={3}
-      display='flex'
-      flexDirection='column'
-      alignItems='center'
-      gap={1.5}
-    >
-      <Typography sx={{ fontSize: 30, fontWeight: 600 }}>{title}</Typography>
-      {showResult && (
-        <>
-          <Typography sx={{ fontSize: 22 }}>{score.toLocaleString()} points</Typography>
-          <Typography variant='body2'>{newBest ? 'New best!' : `Best: ${best.toLocaleString()}`}</Typography>
-        </>
-      )}
-      {!showResult && (
-        <Typography variant='body2' sx={{ maxWidth: 320, opacity: 0.9 }}>
-          Fly through rings for time, shoot balloons, tanks and blimps for points. Chain them for a combo.
-          {best > 0 && ` Best: ${best.toLocaleString()}.`}
-        </Typography>
-      )}
-      <Button size='large' variant='contained' onClick={start}>
-        {action}
-      </Button>
-      <Typography variant='caption' sx={{ opacity: 0.8 }}>
-        or press <Keycap label={key} wide={key.length > 1} /> · Course: {seed}
+    <MenuScreen title='Airplane Game' actions={[{ label: 'Start', onClick: startRun, primary: true }, ...extras]}>
+      <Typography variant='body2' sx={{ opacity: 0.9 }}>
+        Fly through rings for time, shoot balloons, tanks and blimps for points. Chain them for a combo.
       </Typography>
-    </Box>
+      <Typography variant='caption' sx={{ opacity: 0.8 }}>
+        Course: {seed}
+        {best > 0 && ` · Best: ${best.toLocaleString()}`}
+      </Typography>
+      <KeyHint keys='Enter' />
+    </MenuScreen>
   );
 };

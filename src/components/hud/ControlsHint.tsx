@@ -15,6 +15,7 @@ const CONTROLS: Control[] = [
   { action: 'Turbo', keys: [{ label: 'Shift', wide: true }] },
   { action: 'Brake', keys: [{ label: 'X' }] },
   { action: 'Restart', keys: [{ label: 'R' }] },
+  { action: 'Pause', keys: [{ label: 'Esc', wide: true }] },
 ];
 
 export function ControlsHint() {

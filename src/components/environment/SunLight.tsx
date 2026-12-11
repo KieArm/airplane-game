@@ -39,8 +39,8 @@ export default function SunLight() {
 
   return (
     <>
-      <directionalLight ref={light} color={SUN_COLOR} intensity={2.2} castShadow />
-      <hemisphereLight args={['#bcd6f0', '#5d6b78', 0.35]} />
+      <directionalLight ref={light} color={SUN_COLOR} intensity={2.6} castShadow />
+      <hemisphereLight args={['#9fc2ea', '#4a5866', 0.3]} />
     </>
   );
 }

@@ -3,6 +3,7 @@ import { Uniform } from 'three';
 import { Effect } from 'postprocessing';
 import { plane } from '../flight/planeState';
 import { easeOutQuad } from '../flight/easing';
+import useGameStore from '../store/store';
 
 /** Blur strength at full turbo. The shader's offsets grow quickly, so keep this small. */
 const MAX_STRENGTH = 0.6;
@@ -45,7 +46,9 @@ class MotionBlurImpl extends Effect {
 
   update() {
     const strength = this.uniforms.get('strength');
-    if (strength) strength.value = easeOutQuad(plane.turbo) * MAX_STRENGTH;
+    // Stays mounted when disabled (swapping effects in the composer rebuilds its passes).
+    const enabled = useGameStore.getState().settings.motionBlur;
+    if (strength) strength.value = enabled ? easeOutQuad(plane.turbo) * MAX_STRENGTH : 0;
   }
 }
 

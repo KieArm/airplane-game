@@ -5,7 +5,16 @@ import { Vector3 } from 'three';
  * Terrain height sampled on a regular grid, built once from the terrain mesh. Sampling is O(1),
  * so collision, camera and spawning can query it every frame without raycasting 50k triangles.
  */
+export interface HeightBounds {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+}
+
 export interface HeightField {
+  /** World-space x/z extent the field covers. */
+  bounds: HeightBounds;
   /** Ground height at a world x/z, or null outside the grid. */
   sample(x: number, z: number): number | null;
 }
@@ -71,6 +80,7 @@ export function buildHeightField(geometry: BufferGeometry, transform: Matrix4, r
   }
 
   return {
+    bounds: { minX, maxX, minZ, maxZ },
     sample(x, z) {
       const gx = (x - minX) / cellX;
       const gz = (z - minZ) / cellZ;

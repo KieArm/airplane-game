@@ -26,9 +26,11 @@ function setPlaying(track: Audio, shouldPlay: boolean): void {
 // The camera always sits right behind the plane, so the engine doesn't need positional audio:
 // both tracks are plain non-positional sounds on a single listener. Renders nothing.
 export default function GameAudio() {
-  const gameRunning = useGameStore((s) => s.phase === 'playing');
-  const music = useGameStore((s) => s.music);
-  const sound = useGameStore((s) => s.sound);
+  const flying = useGameStore((s) => s.phase === 'playing');
+  // Music keeps going while paused; the engine stops.
+  const inRun = useGameStore((s) => s.phase === 'playing' || s.phase === 'paused');
+  const music = useGameStore((s) => s.settings.music);
+  const sound = useGameStore((s) => s.settings.sound);
 
   const camera = useThree((s) => s.camera);
   const [tracks] = useState(createTracks);
@@ -56,10 +58,10 @@ export default function GameAudio() {
 
   useEffect(() => {
     // Browsers start the audio context suspended until a user gesture; Start is that gesture.
-    if (gameRunning) void tracks.listener.context.resume();
-    setPlaying(tracks.music, music && gameRunning);
-    setPlaying(tracks.engine, sound && gameRunning);
-  }, [tracks, gameRunning, music, sound]);
+    if (inRun) void tracks.listener.context.resume();
+    setPlaying(tracks.music, music && inRun);
+    setPlaying(tracks.engine, sound && flying);
+  }, [tracks, flying, inRun, music, sound]);
 
   useEffect(
     () => () => {

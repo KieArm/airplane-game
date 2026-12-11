@@ -11,11 +11,12 @@ import { courseSeed, createRng } from '../game/random';
 import type { Target } from '../game/targets';
 import { TARGET_KINDS, damageTarget, spawnTargets, targets, updateTargets } from '../game/targets';
 import { clearBullets, segmentHitsTarget, updateBullets, updateGun } from '../game/bullets';
-import { distanceToRing, startRings, updateRings } from '../game/rings';
+import { startRings, updateRings } from '../game/rings';
 import { addTime, awardPoints, startSession, updateSession } from '../game/session';
 import { burst, clearDebris, updateDebris } from '../game/debris';
 import { playSfx } from '../audio/sfx';
 import useGameStore, { publish } from '../store/store';
+import { applyDevShot, markDevShotFrame } from '../dev/devShot';
 
 /** Longest frame we simulate in one step, so a tab switch doesn't teleport anything. */
 const MAX_FRAME_SECONDS = 0.1;
@@ -23,6 +24,9 @@ const RING_POINTS = 100;
 const RING_TIME_BONUS = 6;
 /** Extra radius around the plane's centre for touching targets (about half the wingspan). */
 const PLANE_CONTACT_RADIUS = 4;
+
+/** Dev screenshots: the view is applied on the first frame, once the terrain heightmap exists. */
+let devShotPending = true;
 
 function destroyTarget(target: Target, at: Vector3): void {
   const kind = TARGET_KINDS[target.kind];
@@ -67,9 +71,9 @@ function updatePlaying(dt: number): void {
   if (updateRings()) {
     awardPoints(RING_POINTS);
     addTime(RING_TIME_BONUS);
+    burst(plane.position, '#ffd04d', 30, 25, 0.6);
     playSfx('ring');
   }
-  publish({ ringDistance: Math.round(distanceToRing() / 10) * 10 });
 
   if (hasHitGround()) {
     crashPlane();
@@ -107,23 +111,47 @@ export default function GameLoop() {
 
   useEffect(() => {
     if (phase === 'crashed' || phase === 'timeUp') useGameStore.getState().submitScore();
+    if (phase === 'menu') {
+      resetPlane(0);
+      snapChaseCamera();
+      clearBullets();
+      clearDebris();
+    }
   }, [phase]);
 
   useEffect(() => {
     const restart = () => useGameStore.getState().startRun();
+    // Enter: resume when paused, start when on a menu or results screen.
     const startFromMenu = () => {
-      if (useGameStore.getState().phase !== 'playing') restart();
+      const { phase: current, togglePause: resume } = useGameStore.getState();
+      if (current === 'paused') resume();
+      else if (current !== 'playing') restart();
     };
-    const offR = onKeyPress('r', restart);
-    const offEnter = onKeyPress('enter', startFromMenu);
+    const togglePause = () => useGameStore.getState().togglePause();
+    const pauseWhenHidden = () => {
+      if (useGameStore.getState().phase === 'playing') togglePause();
+    };
+    const unsubscribe = [
+      onKeyPress('r', restart),
+      onKeyPress('enter', startFromMenu),
+      onKeyPress('escape', togglePause),
+      onKeyPress('p', togglePause),
+    ];
+    window.addEventListener('blur', pauseWhenHidden);
     return () => {
-      offR();
-      offEnter();
+      unsubscribe.forEach((off) => off());
+      window.removeEventListener('blur', pauseWhenHidden);
     };
   }, []);
 
   useFrame(({ camera }, delta) => {
+    if (devShotPending) {
+      devShotPending = false;
+      if (applyDevShot()) snapChaseCamera();
+    }
+    markDevShotFrame();
     const dt = Math.min(delta, MAX_FRAME_SECONDS);
+    if (phase === 'paused') return;
     if (phase === 'playing') {
       updatePlaying(dt);
     } else {

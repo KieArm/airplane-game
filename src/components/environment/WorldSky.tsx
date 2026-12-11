@@ -1,33 +1,34 @@
-import { Environment, Sky } from '@react-three/drei';
-import { SUN_DIRECTION, HAZE_COLOR } from '../../world/sun';
+import { useEffect, useMemo } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { Environment } from '@react-three/drei';
+import { HAZE_COLOR } from '../../world/sun';
+import { createSkyMaterial } from './skyMaterial';
 
-const SUN_POSITION: [number, number, number] = [SUN_DIRECTION.x, SUN_DIRECTION.y, SUN_DIRECTION.z];
-const SKY_DISTANCE = 10000;
-const FOG_START = 1500;
-const FOG_END = 14000;
+const FOG_START = 1200;
+const FOG_END = 11000;
 
-function ArcticSky({ distance }: { distance: number }) {
+/** The sky dome. Its position doesn't matter: the shader centres it on the camera. */
+function SkyDome({ animate }: { animate: boolean }) {
+  const sky = useMemo(() => createSkyMaterial(), []);
+  useEffect(() => () => sky.material.dispose(), [sky]);
+  useFrame((_, delta) => {
+    if (animate) sky.time.value += delta;
+  });
   return (
-    <Sky
-      distance={distance}
-      sunPosition={SUN_POSITION}
-      turbidity={4}
-      rayleigh={1.2}
-      mieCoefficient={0.004}
-      mieDirectionalG={0.85}
-    />
+    <mesh material={sky.material} frustumCulled={false} renderOrder={-1}>
+      <sphereGeometry args={[1, 48, 24]} />
+    </mesh>
   );
 }
 
-// The visible sky is a physical sky shader. The same sky is rendered once into the environment
-// map, so reflections and ambient light on the plane, terrain and sea match it. This replaces the
-// old 4k sky photo and 2k HDR.
+// The sky, rendered once more into the environment map so reflections and ambient light on the
+// plane, terrain and sea match it, plus distance haze in the horizon's colour.
 export default function WorldSky() {
   return (
     <>
-      <ArcticSky distance={SKY_DISTANCE} />
+      <SkyDome animate />
       <Environment frames={1} resolution={256}>
-        <ArcticSky distance={500} />
+        <SkyDome animate={false} />
       </Environment>
       <fog attach='fog' args={[HAZE_COLOR, FOG_START, FOG_END]} />
     </>

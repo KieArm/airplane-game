@@ -2,13 +2,14 @@ import { PerspectiveCamera } from '@react-three/drei';
 import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import WorldSky from './components/environment/WorldSky';
 import SunLight from './components/environment/SunLight';
-import Sea from './components/environment/Sea';
+import CloudLayer from './components/environment/CloudLayer';
+import Icebergs from './components/environment/Icebergs';
 import IcyTerrain from './components/IcyTerrain';
 import GameLoop from './components/GameLoop';
 import Airplane from './components/Airplane';
 import TargetModels from './components/TargetModels';
 import RingView from './components/RingView';
-import GuideArrow from './components/GuideArrow';
+import RingMarkerTracker from './components/RingMarkerTracker';
 import Crosshair from './components/Crosshair';
 import BulletTracers from './components/BulletTracers';
 import DebrisChunks from './components/DebrisChunks';
@@ -25,11 +26,12 @@ export default function App() {
       {/* GameLoop first: its frame callback updates the state everything below draws. */}
       <GameLoop />
       <IcyTerrain />
-      <Sea />
+      <CloudLayer />
+      <Icebergs />
       <Airplane />
       <TargetModels />
       <RingView />
-      <GuideArrow />
+      <RingMarkerTracker />
       <Crosshair />
       <BulletTracers />
       <DebrisChunks />
