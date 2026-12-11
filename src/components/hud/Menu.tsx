@@ -7,8 +7,11 @@ import { SettingsPanel } from './SettingsPanel';
 import { AboutPanel } from './AboutPanel';
 import { Keycap } from './Keycap';
 import { isTouchDevice } from '../../input/device';
+import { shareScore } from '../../game/share';
 
 type SubScreen = 'main' | 'settings' | 'about';
+
+const SHARE_LABEL = 'Share score';
 
 /** A keyboard shortcut for the screen's main button. Not shown on touch devices. */
 function KeyHint({ keys }: { keys: string }) {
@@ -32,8 +35,19 @@ export const Menu = () => {
   const seed = useGameStore((s) => s.seed);
   const worldReady = useGameStore((s) => s.worldReady);
   const [screen, setScreen] = useState<SubScreen>('main');
+  const [shareLabel, setShareLabel] = useState(SHARE_LABEL);
 
-  useEffect(() => setScreen('main'), [phase]);
+  useEffect(() => {
+    setScreen('main');
+    setShareLabel(SHARE_LABEL);
+  }, [phase]);
+
+  const share = () => {
+    void shareScore(score, seed).then((result) => {
+      if (result === 'copied') setShareLabel('Link copied');
+      if (result === 'failed') setShareLabel("Couldn't share");
+    });
+  };
 
   if (phase === 'playing') return null;
   const back = () => setScreen('main');
@@ -67,6 +81,7 @@ export const Menu = () => {
         title={phase === 'crashed' ? 'Crashed!' : "Time's up!"}
         actions={[
           { label: 'Play again', onClick: startRun, primary: true },
+          { label: shareLabel, onClick: share },
           { label: 'Title screen', onClick: () => setPhase('menu') },
         ]}
       >
