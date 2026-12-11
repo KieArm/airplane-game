@@ -55,7 +55,7 @@ export default function App() {
         <EffectComposer>
           {/* First: it samples the composer's input (the plain scene), so anything before it would be lost. */}
           <MotionBlur />
-          <Bloom luminanceThreshold={1} luminanceSmoothing={0.2} intensity={0.8} mipmapBlur />
+          <Bloom luminanceThreshold={1.5} luminanceSmoothing={0.2} intensity={0.8} mipmapBlur />
           {/* Materials skip tone mapping when drawing into the composer's buffer, so it's done here, after the glow. */}
           <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
         </EffectComposer>

@@ -34,7 +34,7 @@ void main() {
   sky = mix(horizonColor * 0.95, sky, smoothstep(-0.04, 0.0, height));
 
   float toSun = max(dot(dir, sunDirection), 0.0);
-  vec3 glow = sunColor * (pow(toSun, 600.0) * 30.0 + pow(toSun, 48.0) * 0.55 + pow(toSun, 6.0) * 0.18);
+  vec3 glow = sunColor * (pow(toSun, 600.0) * 8.0 + pow(toSun, 48.0) * 0.3 + pow(toSun, 6.0) * 0.18);
 
   // Clouds: noise projected onto a flat layer overhead, thinning towards the horizon.
   vec3 color = sky;
