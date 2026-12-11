@@ -18,7 +18,11 @@ interface GameState {
   setPhase: (value: GamePhase) => void;
   /** Increments for every new run, so a restart mid-run still resets everything. */
   runId: number;
+  /** Starts a run; does nothing until the world has loaded. */
   startRun: () => void;
+  /** True once the island is built and the first frames have drawn (shaders compiled). */
+  worldReady: boolean;
+  setWorldReady: () => void;
   /** Label of the course seed (today's date, or the URL's `seed`). */
   seed: string;
   setSeed: (value: string) => void;
@@ -43,7 +47,12 @@ const useGameStore = create<GameState>((set, get) => ({
   phase: 'menu',
   setPhase: (value) => set({ phase: value }),
   runId: 0,
-  startRun: () => set((s) => ({ phase: 'playing', runId: s.runId + 1, newBest: false })),
+  startRun: () => {
+    if (!get().worldReady) return;
+    set((s) => ({ phase: 'playing', runId: s.runId + 1, newBest: false }));
+  },
+  worldReady: false,
+  setWorldReady: () => set({ worldReady: true }),
   seed: '',
   setSeed: (value) => set({ seed: value }),
   score: 0,

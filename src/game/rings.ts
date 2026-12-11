@@ -37,8 +37,45 @@ let rng: Rng = Math.random;
 /** Increments every time a ring is cleared; views use it to react. */
 export let ringsCleared = 0;
 
-/** Places `ring` ahead of `from`, roughly along `heading`, kept over the island. */
-function placeRing(ring: Ring, from: Vector3, heading: number): void {
+/** Candidate spots tried per ring; the first one that's clear and not too steep is used. */
+const PLACEMENT_TRIES = 12;
+/** Height to keep above the ground under the straight line between rings, metres. */
+const APPROACH_CLEARANCE = 40;
+/** Distance past the ring that must be clear to fly out of it, metres. */
+const EXIT_DISTANCE = 200;
+const EXIT_CLEARANCE = 30;
+/** Climb or dive between rings that still feels fair, metres. */
+const MAX_FAIR_CLIMB = 220;
+const PATH_SAMPLES = 24;
+
+interface Placement {
+  x: number;
+  y: number;
+  z: number;
+}
+
+/**
+ * The lowest the ring centre can be so the straight line from `from` clears every ridge between,
+ * and the plane can fly on out of it without hitting anything.
+ */
+function lowestClearHeight(from: Vector3, x: number, z: number): number {
+  let lowest = groundHeight(x, z) + RING_RADIUS + MIN_HEIGHT_ABOVE_GROUND;
+  // The line's height at fraction t is from.y + (y - from.y) * t; it must clear the ground there.
+  // Starts a little way out: right after the previous ring the ground is known to be clear.
+  for (let s = 2; s <= PATH_SAMPLES; s++) {
+    const t = s / PATH_SAMPLES;
+    const ground = groundHeight(from.x + (x - from.x) * t, from.z + (z - from.z) * t);
+    lowest = Math.max(lowest, from.y + (ground + APPROACH_CLEARANCE - from.y) / t);
+  }
+  const length = Math.hypot(x - from.x, z - from.z);
+  for (let d = 20; d <= EXIT_DISTANCE; d += 20) {
+    const ground = groundHeight(x + ((x - from.x) / length) * d, z + ((z - from.z) / length) * d);
+    lowest = Math.max(lowest, ground + EXIT_CLEARANCE + RING_RADIUS);
+  }
+  return lowest;
+}
+
+function candidate(from: Vector3, heading: number): Placement {
   const angle = heading + randomBetween(rng, -MAX_TURN, MAX_TURN);
   const distance = randomBetween(rng, MIN_AHEAD, MAX_AHEAD);
   let x = from.x + Math.sin(angle) * distance;
@@ -48,7 +85,18 @@ function placeRing(ring: Ring, from: Vector3, heading: number): void {
     x = from.x * 0.3;
     z = from.z * 0.3;
   }
-  const y = groundHeight(x, z) + RING_RADIUS + randomBetween(rng, MIN_HEIGHT_ABOVE_GROUND, MAX_HEIGHT_ABOVE_GROUND);
+  const preferred = groundHeight(x, z) + RING_RADIUS + randomBetween(rng, MIN_HEIGHT_ABOVE_GROUND, MAX_HEIGHT_ABOVE_GROUND);
+  return { x, y: Math.max(preferred, lowestClearHeight(from, x, z)), z };
+}
+
+/** Places `ring` ahead of `from`, roughly along `heading`, kept over the island and reachable. */
+function placeRing(ring: Ring, from: Vector3, heading: number): void {
+  let best = candidate(from, heading);
+  for (let i = 1; i < PLACEMENT_TRIES && Math.abs(best.y - from.y) > MAX_FAIR_CLIMB; i++) {
+    const next = candidate(from, heading);
+    if (Math.abs(next.y - from.y) < Math.abs(best.y - from.y)) best = next;
+  }
+  const { x, y, z } = best;
 
   ring.centre.set(x, y, z);
   // Face along the line of approach, so it can be flown straight through.

@@ -6,6 +6,7 @@ export interface MenuAction {
   label: string;
   onClick: () => void;
   primary?: boolean;
+  disabled?: boolean;
 }
 
 /** A centred glass panel with a title, any content, and a column of buttons. */
@@ -27,8 +28,8 @@ export function MenuScreen({ title, children, actions }: { title: string; childr
     >
       <Typography sx={{ fontSize: 30, fontWeight: 600 }}>{title}</Typography>
       {children}
-      {actions.map(({ label, onClick, primary }) => (
-        <Button key={label} size='large' variant={primary ? 'contained' : 'outlined'} onClick={handle(onClick)} sx={primary ? undefined : { color: 'white', borderColor: 'rgba(255,255,255,0.5)' }}>
+      {actions.map(({ label, onClick, primary, disabled }) => (
+        <Button key={label} size='large' disabled={disabled} variant={primary ? 'contained' : 'outlined'} onClick={handle(onClick)} sx={primary ? undefined : { color: 'white', borderColor: 'rgba(255,255,255,0.5)' }}>
           {label}
         </Button>
       ))}

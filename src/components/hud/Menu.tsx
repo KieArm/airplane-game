@@ -27,6 +27,7 @@ export const Menu = () => {
   const best = useGameStore((s) => s.best);
   const newBest = useGameStore((s) => s.newBest);
   const seed = useGameStore((s) => s.seed);
+  const worldReady = useGameStore((s) => s.worldReady);
   const [screen, setScreen] = useState<SubScreen>('main');
 
   useEffect(() => setScreen('main'), [phase]);
@@ -74,7 +75,7 @@ export const Menu = () => {
   }
 
   return (
-    <MenuScreen title='Airplane Game' actions={[{ label: 'Start', onClick: startRun, primary: true }, ...extras]}>
+    <MenuScreen title='Airplane Game' actions={[{ label: worldReady ? 'Start' : 'Loading…', onClick: startRun, primary: true, disabled: !worldReady }, ...extras]}>
       <Typography variant='body2' sx={{ opacity: 0.9 }}>
         Fly through rings for time, shoot balloons, tanks and blimps for points. Chain them for a combo.
       </Typography>

@@ -1,33 +1,31 @@
 import { useEffect, useMemo, useRef } from 'react';
-import type { Mesh } from 'three';
-import { useFrame, useThree } from '@react-three/fiber';
+import type { Mesh, Texture } from 'three';
+import { useFrame } from '@react-three/fiber';
 import type { HeightField } from '../../world/heightField';
 import { bakeSeaDepth } from '../../world/seaDepth';
 import { SEA_LEVEL } from '../../world/worldConfig';
 import { createSeaMaterial } from './seaMaterial';
-import { createWaterNormalMap } from './waterNormalMap';
 
 /** Wide enough to reach the haze in every direction; it follows the camera, so its edge never shows. */
 const SEA_SIZE = 36000;
 
-export default function Sea({ heightField }: { heightField: HeightField }) {
-  const gl = useThree((s) => s.gl);
+interface SeaProps {
+  heightField: HeightField;
+  /** Shared noise texture (normals in RGB); its owner disposes it. */
+  noiseMap: Texture;
+}
+
+export default function Sea({ heightField, noiseMap }: SeaProps) {
   const depth = useMemo(() => bakeSeaDepth(heightField), [heightField]);
-  const waveMap = useMemo(() => {
-    const texture = createWaterNormalMap(512, 3.5);
-    texture.anisotropy = gl.capabilities.getMaxAnisotropy();
-    return texture;
-  }, [gl]);
-  const sea = useMemo(() => createSeaMaterial(depth, waveMap), [depth, waveMap]);
+  const sea = useMemo(() => createSeaMaterial(depth, noiseMap), [depth, noiseMap]);
   const mesh = useRef<Mesh>(null);
 
   useEffect(
     () => () => {
       depth.texture.dispose();
-      waveMap.dispose();
       sea.material.dispose();
     },
-    [depth, waveMap, sea]
+    [depth, sea]
   );
 
   useFrame(({ camera }, delta) => {

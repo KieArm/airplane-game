@@ -1,7 +1,6 @@
 import { MeshStandardMaterial, Vector4 } from 'three';
 import type { IUniform, Texture } from 'three';
 import type { SeaDepth } from '../../world/seaDepth';
-import { NOISE_GLSL } from '../../shaders/noise';
 
 // The sea: a noise normal map sampled at four scales, angles and drift directions (so no pattern
 // lines up or repeats visibly), colour from the baked water depth (turquoise shallows, deep blue
@@ -23,12 +22,16 @@ uniform sampler2D depthMap;
 uniform vec4 depthBounds;
 uniform sampler2D waveMap;
 varying vec3 vSeaPos;
-${NOISE_GLSL}
 
 // Surface slope (dh/dx, dh/dz) from one sample of the wave normal map.
 vec2 waveSample(vec2 uv) {
   vec3 n = texture2D(waveMap, uv).xyz * 2.0 - 1.0;
   return n.xy / max(n.z, 0.2);
+}
+
+// Noise height 0..1 from the same texture.
+float noiseAt(vec2 uv) {
+  return texture2D(waveMap, uv).a;
 }
 
 mat2 rotation(float a) {
@@ -51,11 +54,13 @@ vec3 seaColor = mix(shallowColor, midColor, smoothstep(0.0, 0.25, seaDepth));
 seaColor = mix(seaColor, deepColor, smoothstep(0.25, 1.0, seaDepth));
 
 // Foam: a broken band right at the shore, drifting slowly.
-float foamNoise = fbm(vec3(vSeaPos.xz * 0.08, seaTime * 0.15));
+float foamNoise = noiseAt(vSeaPos.xz / 60.0 + seaTime * vec2(0.004, 0.003));
 float foam = smoothstep(0.06, 0.0, seaDepth - (foamNoise - 0.5) * 0.06) * smoothstep(0.35, 0.6, foamNoise + 0.2);
 // Whitecaps: small, scattered breaking crests out in open water.
-float capNoise = fbm(vec3(vSeaPos.xz * 0.045, seaTime * 0.25)) * 0.7 + valueNoise(vec3(vSeaPos.xz * 0.4, seaTime * 0.8)) * 0.3;
-float whitecap = smoothstep(0.69, 0.76, capNoise) * smoothstep(0.3, 0.7, seaDepth)
+// Two layers drifting different ways, so caps appear and fade rather than just sliding.
+float capNoise = noiseAt(rotation(0.9) * vSeaPos.xz / 70.0 + seaTime * vec2(0.006, -0.004)) * 0.7
+  + noiseAt(rotation(2.2) * vSeaPos.xz / 13.0 - seaTime * vec2(0.03, 0.02)) * 0.3;
+float whitecap = smoothstep(0.72, 0.78, capNoise) * smoothstep(0.3, 0.7, seaDepth)
   * (1.0 - smoothstep(400.0, 1500.0, length(vSeaPos - cameraPosition)));
 foam = max(foam, whitecap * 0.8);
 seaColor = mix(seaColor, vec3(0.82, 0.87, 0.9), foam);

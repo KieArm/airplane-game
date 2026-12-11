@@ -23,7 +23,8 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
       </Box>
     ) : (
       <>
-        <Canvas shadows>
+        {/* Capped below 2x: on high-DPI screens the extra pixels cost far more than they show. */}
+        <Canvas shadows dpr={[1, 1.5]}>
           <Suspense fallback={null}>
             <App />
           </Suspense>

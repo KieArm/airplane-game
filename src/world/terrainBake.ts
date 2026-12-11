@@ -1,8 +1,11 @@
 import { DataTexture, LinearFilter, RGBAFormat, Vector3 } from 'three';
 import type { HeightField } from './heightField';
 
-const RESOLUTION = 768;
-const SHADOW_STEP = 8;
+/** Matches the terrain grid: finer would only interpolate the same heights. */
+const RESOLUTION = 512;
+/** First step towards the sun, metres; later steps grow with distance (far ridges are broad). */
+const SHADOW_STEP = 6;
+const SHADOW_STEP_GROWTH = 0.06;
 const SHADOW_DISTANCE = 2500;
 /** Height in metres the terrain must rise above the sun ray for a full shadow (soft edges). */
 const SHADOW_SOFTNESS = 8;
@@ -41,7 +44,7 @@ export function bakeTerrainLighting(field: HeightField, sunDirection: Vector3): 
       const y = field.sample(x, z) ?? 0;
 
       let visibility = 1;
-      for (let d = SHADOW_STEP; d < SHADOW_DISTANCE && visibility > 0; d += SHADOW_STEP) {
+      for (let d = SHADOW_STEP; d < SHADOW_DISTANCE && visibility > 0; d += SHADOW_STEP + d * SHADOW_STEP_GROWTH) {
         const rayHeight = y + 1 + sunDirection.y * d;
         if (rayHeight > highest) break;
         const h = field.sample(x + sunDirection.x * d, z + sunDirection.z * d);

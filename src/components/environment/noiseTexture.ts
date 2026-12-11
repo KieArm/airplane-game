@@ -1,10 +1,14 @@
 import { DataTexture, LinearMipmapLinearFilter, LinearFilter, RepeatWrapping, RGBAFormat } from 'three';
 
 /**
- * A seamlessly tiling normal map for the sea, from periodic gradient noise (several octaves).
- * Noise rather than sine waves, so there are no regular bands; the water shader samples it at
- * four different scales and drift directions, which hides the tiling. Generated at runtime.
+ * A seamlessly tiling noise texture from periodic gradient noise (several octaves): RGB is the
+ * surface normal, A the height (0..1). The sea samples its normals at several scales and drift
+ * directions; the terrain uses it for snow and rock variation and small bumps, which is far
+ * cheaper to compile and draw than computing noise per pixel. Generated at runtime.
  */
+
+/** Standard deviation of the height channel (0..1). */
+const HEIGHT_SPREAD = 0.14;
 
 function createGradients(period: number, seed: number): Float32Array {
   const gradients = new Float32Array(period * period * 2);
@@ -42,7 +46,7 @@ function periodicNoise(x: number, y: number, period: number, gradients: Float32A
   return a + (b - a) * v;
 }
 
-export function createWaterNormalMap(size = 512, strength = 2.2): DataTexture {
+export function createNoiseTexture(size: number, strength: number): DataTexture {
   const octaves = [
     { period: 4, amplitude: 1 },
     { period: 8, amplitude: 0.55 },
@@ -62,6 +66,14 @@ export function createWaterNormalMap(size = 512, strength = 2.2): DataTexture {
     }
   }
 
+  // Height channel: centred on 0.5, with the spread of the per-pixel noise it replaces.
+  let mean = 0;
+  for (const h of heights) mean += h;
+  mean /= heights.length;
+  let variance = 0;
+  for (const h of heights) variance += (h - mean) ** 2;
+  const spread = HEIGHT_SPREAD / Math.sqrt(variance / heights.length);
+
   const data = new Uint8Array(size * size * 4);
   const at = (x: number, y: number) => heights[((y + size) % size) * size + ((x + size) % size)];
   for (let y = 0; y < size; y++) {
@@ -73,7 +85,7 @@ export function createWaterNormalMap(size = 512, strength = 2.2): DataTexture {
       data[k] = (-dx / length * 0.5 + 0.5) * 255;
       data[k + 1] = (-dy / length * 0.5 + 0.5) * 255;
       data[k + 2] = (1 / length * 0.5 + 0.5) * 255;
-      data[k + 3] = 255;
+      data[k + 3] = Math.min(Math.max(0.5 + (heights[y * size + x] - mean) * spread, 0), 1) * 255;
     }
   }
 

@@ -17,6 +17,7 @@ import HitSparks from './components/HitSparks';
 import DebrisChunks from './components/DebrisChunks';
 import GameAudio from './components/GameAudio';
 import { MotionBlur } from './components/MotionBlur';
+import WorldReady from './components/WorldReady';
 
 export default function App() {
   return (
@@ -40,6 +41,7 @@ export default function App() {
       <HitSparks />
       <DebrisChunks />
       <GameAudio />
+      <WorldReady />
 
       <EffectComposer>
         <Bloom luminanceThreshold={1} luminanceSmoothing={0.2} intensity={0.8} mipmapBlur />
