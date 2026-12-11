@@ -7,6 +7,7 @@ import Icebergs from './components/environment/Icebergs';
 import IcyTerrain from './components/IcyTerrain';
 import GameLoop from './components/GameLoop';
 import Airplane from './components/Airplane';
+import GhostPlane from './components/GhostPlane';
 import TargetModels from './components/TargetModels';
 import RingView from './components/RingView';
 import LeadMarkers from './components/LeadMarkers';
@@ -36,6 +37,7 @@ export default function App() {
       <CloudLayer />
       <Icebergs />
       <Airplane />
+      <GhostPlane />
       <TargetModels />
       <RingView />
       <LeadMarkers />

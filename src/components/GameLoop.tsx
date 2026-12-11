@@ -9,6 +9,7 @@ import { addCameraShake, snapChaseCamera, updateChaseCamera } from '../camera/ch
 import { onKeyPress } from '../input/keyboard';
 import { readControls } from '../input/controls';
 import { onGamepadPress, pollGamepad } from '../input/gamepad';
+import { finishGhostRun, recordGhostFrame, startGhostRun } from '../game/ghost';
 import { courseSeed, createRng } from '../game/random';
 import type { Target } from '../game/targets';
 import { TARGET_KINDS, damageTarget, spawnTargets, targets, updateTargets } from '../game/targets';
@@ -54,6 +55,7 @@ function crashPlane(): void {
 function updatePlaying(dt: number): void {
   const controls = readControls();
   const outOfBounds = updateFlight(dt, controls);
+  recordGhostFrame(dt);
   publish({ airspeed: Math.round((plane.airspeed * 3.6) / 5) * 5, outOfBounds });
 
   const firedFrom = updateGun(dt, controls.fire);
@@ -109,7 +111,8 @@ export default function GameLoop() {
 
   useEffect(() => {
     if (runId === 0) return;
-    const rng = createRng(useGameStore.getState().seed);
+    const { seed } = useGameStore.getState();
+    const rng = createRng(seed);
     resetPlane(CRUISE_SPEED);
     snapChaseCamera();
     clearBullets();
@@ -118,10 +121,15 @@ export default function GameLoop() {
     spawnTargets(rng);
     startRings(rng);
     startSession();
+    startGhostRun(seed);
   }, [runId]);
 
   useEffect(() => {
-    if (phase === 'crashed' || phase === 'timeUp') useGameStore.getState().submitScore();
+    if (phase === 'crashed' || phase === 'timeUp') {
+      const { submitScore, seed, score } = useGameStore.getState();
+      submitScore();
+      finishGhostRun(seed, score);
+    }
     if (phase === 'menu') {
       resetPlane(0);
       snapChaseCamera();

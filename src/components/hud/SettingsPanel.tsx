@@ -10,6 +10,7 @@ const SWITCHES: { key: SwitchKey; label: string }[] = [
   { key: 'sound', label: 'Sound effects' },
   { key: 'invertPitch', label: 'Invert pitch (up pulls the nose up)' },
   { key: 'motionBlur', label: 'Motion blur on turbo' },
+  { key: 'ghost', label: 'Ghost of your best run' },
 ];
 
 interface ChoiceProps<T extends string> {

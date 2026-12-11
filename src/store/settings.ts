@@ -11,6 +11,8 @@ export interface Settings {
   /** Off: W / stick up pushes the nose down (flight-sim style). On: it pulls the nose up. */
   invertPitch: boolean;
   motionBlur: boolean;
+  /** Show a see-through plane flying your best run on this course. */
+  ghost: boolean;
   quality: Quality;
 }
 
@@ -21,6 +23,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   invertPitch: false,
   motionBlur: true,
+  ghost: true,
   quality: isTouchDevice ? 'low' : 'high',
 };
 
