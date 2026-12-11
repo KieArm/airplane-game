@@ -8,7 +8,9 @@
     "build": "tsc && vite build",
     "typecheck": "tsc",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "mobile": "node scripts/mobile.ts",
+    "mobile:stop": "tailscale serve --https=443 off"
   },
   "dependencies": {
     "@emotion/react": "^11.11.4",
