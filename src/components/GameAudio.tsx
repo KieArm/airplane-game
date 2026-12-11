@@ -8,7 +8,7 @@ import type { EngineSound } from '../audio/engine';
 import { plane } from '../flight/planeState';
 import { TURBO_SPEED } from '../flight/flightModel';
 
-const MUSIC_VOLUME = 0.3;
+const MUSIC_VOLUME = 0.5;
 const MUSIC_URL = './sounds/the-arplands.mp3';
 /**
  * Where the track's 144 s sit in the decoded MP3, seconds. MP3 encoding adds 1105 samples (at
