@@ -6,7 +6,7 @@ import { TARGET_KINDS, hitSphereCentre, targets } from './targets';
 
 export const MAX_BULLETS = 120;
 const FIRE_INTERVAL = 1 / 12;
-export const MUZZLE_SPEED = 650;
+const MUZZLE_SPEED = 650;
 const LIFETIME = 1.4;
 /** Extra hit radius, so near misses still count. Arcade generosity. */
 const AIM_ASSIST = 2;

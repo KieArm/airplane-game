@@ -11,7 +11,6 @@ import Airplane from './components/Airplane';
 import GhostPlane from './components/GhostPlane';
 import TargetModels from './components/TargetModels';
 import RingView from './components/RingView';
-import LeadMarkers from './components/LeadMarkers';
 import RingMarkerTracker from './components/RingMarkerTracker';
 import Crosshair from './components/Crosshair';
 import BulletTracers from './components/BulletTracers';
@@ -41,7 +40,6 @@ export default function App() {
       <GhostPlane />
       <TargetModels />
       <RingView />
-      <LeadMarkers />
       <RingMarkerTracker />
       <Crosshair />
       <BulletTracers />
