@@ -9,6 +9,7 @@ import GameLoop from './components/GameLoop';
 import Airplane from './components/Airplane';
 import TargetModels from './components/TargetModels';
 import RingView from './components/RingView';
+import LeadMarkers from './components/LeadMarkers';
 import RingMarkerTracker from './components/RingMarkerTracker';
 import Crosshair from './components/Crosshair';
 import BulletTracers from './components/BulletTracers';
@@ -37,6 +38,7 @@ export default function App() {
       <Airplane />
       <TargetModels />
       <RingView />
+      <LeadMarkers />
       <RingMarkerTracker />
       <Crosshair />
       <BulletTracers />

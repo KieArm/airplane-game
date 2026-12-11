@@ -46,7 +46,7 @@ export const BALLOON_COLORS = ['#d8241c', '#f2b51f', '#2a8ad8', '#3bb54a', '#e55
 const RESPAWN_DELAY = 8;
 /** Respawned targets appear at least this far from the plane, so they don't pop in on top of it. */
 const RESPAWN_MIN_DISTANCE = 600;
-const BLIMP_ORBIT_SPEED = 12;
+export const BLIMP_ORBIT_SPEED = 12;
 
 export interface Target {
   id: number;
