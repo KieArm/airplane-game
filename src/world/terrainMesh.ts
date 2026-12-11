@@ -3,9 +3,8 @@ import type { HeightField } from './heightField';
 import { createGridHeightField } from './heightField';
 import { SEA_LEVEL } from './worldConfig';
 
-// The island model's triangles are 20-40 m across, which looks blocky up close. This rebuilds it
-// as a dense, regular grid: sampled from the model's heightmap, smoothed to remove the old
-// triangle creases, then given procedural ridges (strongest on steep rock, none at the waterline).
+// Builds the island's mesh as a dense, regular grid: sampled from the island's shape, smoothed,
+// then given small procedural ridges (strongest on steep rock, none at the waterline).
 
 const RESOLUTION = 512;
 const SMOOTHING_PASSES = 2;

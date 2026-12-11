@@ -30,7 +30,10 @@ const RING_TIME_BONUS = 10;
 const PLANE_CONTACT_RADIUS = 4;
 const incoming = new Vector3();
 
-/** Dev screenshots: the view is applied on the first frame, once the terrain heightmap exists. */
+/**
+ * Dev screenshots: the view is applied once the world is ready. By then the terrain heightmap
+ * exists and the mount effects (which put the plane at the start) have run.
+ */
 let devShotPending = true;
 
 function destroyTarget(target: Target, at: Vector3): void {
@@ -171,11 +174,11 @@ export default function GameLoop() {
   }, []);
 
   useFrame(({ camera }, delta) => {
-    if (devShotPending) {
+    if (devShotPending && useGameStore.getState().worldReady) {
       devShotPending = false;
       if (applyDevShot()) snapChaseCamera();
     }
-    markDevShotFrame();
+    if (!devShotPending) markDevShotFrame();
     // Before the pause check, so Start can resume a paused run.
     pollGamepad();
     const dt = Math.min(delta, MAX_FRAME_SECONDS);

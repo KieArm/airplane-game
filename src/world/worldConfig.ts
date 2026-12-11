@@ -1,9 +1,4 @@
-// World units are metres. The terrain model spans about 6.8 x 6.8 x 1.1 model units; scaled up it
-// becomes an island roughly 3 km across with peaks about 430 m above the sea.
-export const TERRAIN_SCALE = 440;
-/** Model-space height of the terrain's flat base, which becomes sea level. */
-const TERRAIN_BASE_MODEL_HEIGHT = -0.97;
-export const TERRAIN_OFFSET_Y = -TERRAIN_BASE_MODEL_HEIGHT * TERRAIN_SCALE;
+// World units are metres. The island is roughly 3 km across, its highest peak nearly 500 m above the sea.
 export const SEA_LEVEL = 0;
 
 /** Half the island's width, in metres. */

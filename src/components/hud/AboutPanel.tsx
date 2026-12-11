@@ -38,12 +38,7 @@ export function AboutPanel({ onBack }: { onBack: () => void }) {
             <ExternalLink href='https://sketchfab.com/3d-models/p-51-mustang-36f0f3e71d2a4c18b479db1ae8f9e7a7'>UlissesVinicios</ExternalLink>,{' '}
             <ExternalLink href='http://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</ExternalLink>
           </Credit>
-          <Credit>
-            Icy Terrain by{' '}
-            <ExternalLink href='https://sketchfab.com/3d-models/icy-terrain-export-463eef961fc643358a1929bec9f0f18f'>josevega</ExternalLink>,{' '}
-            <ExternalLink href='http://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</ExternalLink>
-          </Credit>
-          <Credit>Targets made in Blender</Credit>
+          <Credit>Island made in code, targets in Blender</Credit>
           <Credit>
             Music: The Arplands by{' '}
             <ExternalLink href='https://opengameart.org/content/the-arplands'>LordZintick</ExternalLink>, CC0
