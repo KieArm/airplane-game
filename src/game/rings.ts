@@ -10,8 +10,8 @@ import { ISLAND_HALF_SIZE } from '../world/worldConfig';
 
 export const RING_RADIUS = 20;
 export const RING_TUBE = 1.6;
-const MIN_AHEAD = 350;
-const MAX_AHEAD = 650;
+const MIN_AHEAD = 600;
+const MAX_AHEAD = 1000;
 /** Max angle off the line of approach for the next ring, radians. */
 const MAX_TURN = 1.0;
 const MIN_HEIGHT_ABOVE_GROUND = 50;

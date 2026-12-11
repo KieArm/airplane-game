@@ -12,6 +12,8 @@ import RingView from './components/RingView';
 import RingMarkerTracker from './components/RingMarkerTracker';
 import Crosshair from './components/Crosshair';
 import BulletTracers from './components/BulletTracers';
+import MuzzleFlashes from './components/MuzzleFlashes';
+import HitSparks from './components/HitSparks';
 import DebrisChunks from './components/DebrisChunks';
 import GameAudio from './components/GameAudio';
 import { MotionBlur } from './components/MotionBlur';
@@ -34,6 +36,8 @@ export default function App() {
       <RingMarkerTracker />
       <Crosshair />
       <BulletTracers />
+      <MuzzleFlashes />
+      <HitSparks />
       <DebrisChunks />
       <GameAudio />
 

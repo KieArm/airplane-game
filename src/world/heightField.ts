@@ -74,13 +74,19 @@ export function buildHeightField(geometry: BufferGeometry, transform: Matrix4, r
     }
   }
 
-  function heightAt(i: number, j: number): number {
-    const h = heights[j * resolution + i];
-    return h === -Infinity ? 0 : h;
-  }
+  for (let k = 0; k < heights.length; k++) if (heights[k] === -Infinity) heights[k] = 0;
+  return createGridHeightField(heights, resolution, { minX, maxX, minZ, maxZ });
+}
+
+/** A height field over a regular grid of `resolution` x `resolution` heights (row-major, z rows). */
+export function createGridHeightField(heights: Float32Array, resolution: number, bounds: HeightBounds): HeightField {
+  const { minX, maxX, minZ, maxZ } = bounds;
+  const cellX = (maxX - minX) / (resolution - 1);
+  const cellZ = (maxZ - minZ) / (resolution - 1);
+  const heightAt = (i: number, j: number): number => heights[j * resolution + i];
 
   return {
-    bounds: { minX, maxX, minZ, maxZ },
+    bounds,
     sample(x, z) {
       const gx = (x - minX) / cellX;
       const gz = (z - minZ) / cellZ;

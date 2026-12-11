@@ -30,16 +30,9 @@ const ALBEDO = /* glsl */ `
 vec3 p = vTerrainPos;
 vec2 bakeUv = (p.xz - bakeBounds.xy) / bakeBounds.zw;
 vec4 bake = texture2D(bakeMap, bakeUv);
-// Outside the baked area (the distant islands): no baked shadow, and the mesh's own normal.
-if (any(lessThan(bakeUv, vec2(0.0))) || any(greaterThan(bakeUv, vec2(1.0)))) {
-  vec3 meshNormal = normalize(vTerrainNormal);
-  bake = vec4(1.0, 1.0, meshNormal.xz * 0.5 + 0.5);
-}
-// Smooth normal baked from the heightmap (the mesh normals are faceted by its big triangles).
-vec2 normalXZ = bake.ba * 2.0 - 1.0;
-vec3 terrainNormal = normalize(vec3(normalXZ.x, sqrt(max(1.0 - dot(normalXZ, normalXZ), 0.0)), normalXZ.y));
-// Underwater skirt and steep cliffs the heightmap can't resolve: fall back to the mesh normal.
-terrainNormal = normalize(mix(terrainNormal, normalize(vTerrainNormal), smoothstep(0.75, 0.95, 1.0 - normalize(vTerrainNormal).y)));
+// Outside the baked area (the distant islands): no baked shadow or occlusion.
+if (any(lessThan(bakeUv, vec2(0.0))) || any(greaterThan(bakeUv, vec2(1.0)))) bake = vec4(1.0);
+vec3 terrainNormal = normalize(vTerrainNormal);
 float slope = 1.0 - terrainNormal.y;
 
 float broad = fbm(p * 0.006);
@@ -89,7 +82,8 @@ normal = normalize((viewMatrix * vec4(terrainNormal, 0.0)).xyz);
 `;
 
 export function createTerrainMaterial(bake: TerrainBake): MeshStandardMaterial {
-  const material = new MeshStandardMaterial({ roughness: 0.8, metalness: 0 });
+  // Less sky light than the default, so sunlit and shaded slopes keep their contrast.
+  const material = new MeshStandardMaterial({ roughness: 0.8, metalness: 0, envMapIntensity: 0.55 });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.bakeMap = { value: bake.texture };
     shader.uniforms.bakeBounds = { value: new Vector4(...bake.bounds) };

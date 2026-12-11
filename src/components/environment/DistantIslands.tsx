@@ -1,5 +1,4 @@
 import type { BufferGeometry, Material } from 'three';
-import { TERRAIN_OFFSET_Y, TERRAIN_SCALE } from '../../world/worldConfig';
 
 interface DistantIsland {
   /** Compass bearing from the centre, degrees. */
@@ -12,7 +11,8 @@ interface DistantIsland {
 }
 
 // Copies of the island far out to sea (well past the play boundary), turned and resized so they
-// don't look like copies. In the haze they read as a distant archipelago on the horizon.
+// don't look like copies. In the haze they read as a distant archipelago on the horizon. The
+// geometry is in world space with sea level at y = 0, so scaling keeps them sitting in the sea.
 const ISLANDS: DistantIsland[] = [
   { bearing: 20, distance: 7200, scale: 1.1, spin: 140 },
   { bearing: 75, distance: 9500, scale: 0.8, spin: 60 },
@@ -28,11 +28,15 @@ export default function DistantIslands({ geometry, material }: { geometry: Buffe
     <>
       {ISLANDS.map(({ bearing, distance, scale, spin }) => {
         const angle = (bearing * Math.PI) / 180;
-        const size = TERRAIN_SCALE * scale;
         return (
-          <group key={bearing} position={[Math.sin(angle) * distance, TERRAIN_OFFSET_Y * scale, Math.cos(angle) * distance]} rotation={[0, (spin * Math.PI) / 180, 0]}>
-            <mesh geometry={geometry} material={material} rotation={[-Math.PI / 2, 0, 0]} scale={size} />
-          </group>
+          <mesh
+            key={bearing}
+            geometry={geometry}
+            material={material}
+            position={[Math.sin(angle) * distance, 0, Math.cos(angle) * distance]}
+            rotation={[0, (spin * Math.PI) / 180, 0]}
+            scale={scale}
+          />
         );
       })}
     </>

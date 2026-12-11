@@ -1,4 +1,4 @@
-import { BackSide, ShaderMaterial } from 'three';
+import { BackSide, ShaderMaterial, UniformsLib, UniformsUtils } from 'three';
 import type { IUniform } from 'three';
 import { NOISE_GLSL } from '../../shaders/noise';
 import { HORIZON_COLOR, SUN_COLOR, SUN_DIRECTION, ZENITH_COLOR } from '../../world/sun';
@@ -21,6 +21,7 @@ uniform vec3 sunColor;
 uniform vec3 zenithColor;
 uniform vec3 horizonColor;
 uniform float skyTime;
+uniform vec3 fogColor;
 varying vec3 vDirection;
 ${NOISE_GLSL}
 
@@ -52,6 +53,9 @@ void main() {
   gl_FragColor = vec4(color + glow, 1.0);
   #include <tonemapping_fragment>
   #include <encodings_fragment>
+  // Fade into the fog colour at and below the horizon, at the same stage three applies fog to
+  // other materials (after tone mapping), so the hazy sea and the sky meet without a seam.
+  gl_FragColor.rgb = mix(fogColor, gl_FragColor.rgb, smoothstep(-0.005, 0.09, height));
 }
 `;
 
@@ -66,6 +70,7 @@ export function createSkyMaterial(): SkyMaterial {
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
     uniforms: {
+      ...UniformsUtils.clone(UniformsLib.fog),
       sunDirection: { value: SUN_DIRECTION },
       sunColor: { value: SUN_COLOR },
       zenithColor: { value: ZENITH_COLOR },
@@ -74,7 +79,8 @@ export function createSkyMaterial(): SkyMaterial {
     },
     side: BackSide,
     depthWrite: false,
-    fog: false,
+    // Only so three keeps the fogColor uniform in sync with the scene's fog.
+    fog: true,
   });
   return { material, time };
 }

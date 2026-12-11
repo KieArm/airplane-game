@@ -1,42 +1,39 @@
-import { useRef } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Matrix4, Quaternion, Vector3 } from 'three';
-import type { InstancedMesh } from 'three';
+import { Vector3 } from 'three';
 import { MAX_BULLETS, bullets } from '../game/bullets';
+import { createStreakGeometry, createStreakMaterial, markStreaksUpdated, setStreak } from './effects/streaks';
 
-const TRACER_LENGTH = 9;
-const Z_AXIS = new Vector3(0, 0, 1);
-const matrix = new Matrix4();
-const rotation = new Quaternion();
+const TRACER_LENGTH = 22;
+const TRACER_WIDTH = 1.2;
+const tail = new Vector3();
 const direction = new Vector3();
-const scale = new Vector3(1, 1, 1);
-const hidden = new Matrix4().makeScale(0, 0, 0);
 
-/** Bright streaks for each live bullet, drawn as one instanced mesh. */
+/** Glowing tracer streaks for every live bullet, in one instanced draw. */
 export default function BulletTracers() {
-  const mesh = useRef<InstancedMesh>(null);
+  const buffers = useMemo(() => createStreakGeometry(MAX_BULLETS), []);
+  const material = useMemo(() => createStreakMaterial('#fff1c4', '#ff6a10', 3.5), []);
+  useEffect(
+    () => () => {
+      buffers.geometry.dispose();
+      material.dispose();
+    },
+    [buffers, material]
+  );
 
   useFrame(() => {
-    const current = mesh.current;
-    if (!current) return;
     for (let i = 0; i < MAX_BULLETS; i++) {
       const bullet = bullets[i];
       if (!bullet.active) {
-        current.setMatrixAt(i, hidden);
+        setStreak(buffers, i, bullet.position, bullet.position, 0, 0);
         continue;
       }
       direction.copy(bullet.velocity).normalize();
-      rotation.setFromUnitVectors(Z_AXIS, direction);
-      matrix.compose(bullet.position, rotation, scale);
-      current.setMatrixAt(i, matrix);
+      tail.copy(bullet.position).addScaledVector(direction, -Math.min(TRACER_LENGTH, bullet.travelled));
+      setStreak(buffers, i, tail, bullet.position, TRACER_WIDTH, 1);
     }
-    current.instanceMatrix.needsUpdate = true;
+    markStreaksUpdated(buffers);
   });
 
-  return (
-    <instancedMesh ref={mesh} args={[undefined, undefined, MAX_BULLETS]} frustumCulled={false}>
-      <boxGeometry args={[0.25, 0.25, TRACER_LENGTH]} />
-      <meshBasicMaterial color='#ffb347' toneMapped={false} />
-    </instancedMesh>
-  );
+  return <mesh geometry={buffers.geometry} material={material} frustumCulled={false} renderOrder={5} />;
 }

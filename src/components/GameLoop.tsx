@@ -14,16 +14,18 @@ import { clearBullets, segmentHitsTarget, updateBullets, updateGun } from '../ga
 import { startRings, updateRings } from '../game/rings';
 import { addTime, awardPoints, startSession, updateSession } from '../game/session';
 import { burst, clearDebris, updateDebris } from '../game/debris';
+import { clearSparks, flashMuzzle, sparkBurst, updateSparks } from '../game/sparks';
 import { playSfx } from '../audio/sfx';
 import useGameStore, { publish } from '../store/store';
-import { applyDevShot, markDevShotFrame } from '../dev/devShot';
+import { applyDevShot, devShotFiring, markDevShotFrame } from '../dev/devShot';
 
 /** Longest frame we simulate in one step, so a tab switch doesn't teleport anything. */
 const MAX_FRAME_SECONDS = 0.1;
 const RING_POINTS = 100;
-const RING_TIME_BONUS = 6;
+const RING_TIME_BONUS = 10;
 /** Extra radius around the plane's centre for touching targets (about half the wingspan). */
 const PLANE_CONTACT_RADIUS = 4;
+const incoming = new Vector3();
 
 /** Dev screenshots: the view is applied on the first frame, once the terrain heightmap exists. */
 let devShotPending = true;
@@ -51,8 +53,13 @@ function updatePlaying(dt: number): void {
   const outOfBounds = updateFlight(dt);
   publish({ airspeed: Math.round((plane.airspeed * 3.6) / 5) * 5, outOfBounds });
 
-  if (updateGun(dt, isKeyDown(' '))) playSfx('shot');
-  updateBullets(dt, (target, at) => {
+  const firedFrom = updateGun(dt, isKeyDown(' '));
+  if (firedFrom >= 0) {
+    flashMuzzle(firedFrom);
+    playSfx('shot');
+  }
+  updateBullets(dt, (target, at, velocity) => {
+    sparkBurst(at, incoming.copy(velocity).normalize());
     if (damageTarget(target)) destroyTarget(target, at);
     else playSfx('hit');
   });
@@ -104,6 +111,7 @@ export default function GameLoop() {
     snapChaseCamera();
     clearBullets();
     clearDebris();
+    clearSparks();
     spawnTargets(rng);
     startRings(rng);
     startSession();
@@ -157,9 +165,12 @@ export default function GameLoop() {
     } else {
       if (phase === 'crashed') updateCrash(dt);
       updateTargets(dt, plane.position);
+      const devFired = devShotFiring() ? updateGun(dt, true) : -1;
+      if (devFired >= 0) flashMuzzle(devFired);
       updateBullets(dt, () => undefined);
     }
     updateDebris(dt);
+    updateSparks(dt);
     updateChaseCamera(camera as PerspectiveCamera, dt);
   });
 

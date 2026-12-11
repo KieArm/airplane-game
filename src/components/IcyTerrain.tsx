@@ -6,6 +6,7 @@ import type { GLTF } from 'three-stdlib';
 import { buildHeightField } from '../world/heightField';
 import { setTerrainHeightField } from '../world/ground';
 import { shapeCoastline } from '../world/coastline';
+import { buildDetailedTerrain } from '../world/terrainMesh';
 import { bakeTerrainLighting } from '../world/terrainBake';
 import { SUN_DIRECTION } from '../world/sun';
 import { TERRAIN_OFFSET_Y, TERRAIN_SCALE } from '../world/worldConfig';
@@ -17,48 +18,50 @@ type TerrainGLTF = GLTF & {
   nodes: { Object_2: Mesh };
 };
 
-const HEIGHT_FIELD_RESOLUTION = 512;
-const POSITION: [number, number, number] = [0, TERRAIN_OFFSET_Y, 0];
-const ROTATION: [number, number, number] = [-Math.PI / 2, 0, 0];
+/** Resolution of the heightmap sampled from the original model (the detailed grid is built from it). */
+const SOURCE_RESOLUTION = 512;
+const MODEL_TRANSFORM = new Matrix4().compose(
+  new Vector3(0, TERRAIN_OFFSET_Y, 0),
+  new Quaternion().setFromEuler(new Euler(-Math.PI / 2, 0, 0)),
+  new Vector3(TERRAIN_SCALE, TERRAIN_SCALE, TERRAIN_SCALE)
+);
 
+// The island: the downloaded terrain model, reshaped into a natural coastline, rebuilt as a
+// dense detailed mesh in world space, shaded procedurally with baked mountain shadows.
 export default function IcyTerrain() {
   const { nodes } = useGLTF('./models/terrain/icy4k.glb') as TerrainGLTF;
 
-  // Reshape the coast and build the heightmap from the result; lighting is then baked from the heightmap.
-  const { geometry, heightField } = useMemo(() => {
+  const terrain = useMemo(() => {
     const shaped = shapeCoastline(nodes.Object_2.geometry);
-    const transform = new Matrix4().compose(
-      new Vector3(...POSITION),
-      new Quaternion().setFromEuler(new Euler(...ROTATION)),
-      new Vector3(TERRAIN_SCALE, TERRAIN_SCALE, TERRAIN_SCALE)
-    );
-    const field = buildHeightField(shaped, transform, HEIGHT_FIELD_RESOLUTION);
-    return { geometry: shaped, heightField: field };
+    const sourceField = buildHeightField(shaped, MODEL_TRANSFORM, SOURCE_RESOLUTION);
+    shaped.dispose();
+    return buildDetailedTerrain(sourceField);
   }, [nodes]);
 
-  const bake = useMemo(() => bakeTerrainLighting(heightField, SUN_DIRECTION), [heightField]);
+  const bake = useMemo(() => bakeTerrainLighting(terrain.field, SUN_DIRECTION), [terrain]);
   const material = useMemo(() => createTerrainMaterial(bake), [bake]);
 
   useEffect(() => {
-    setTerrainHeightField(heightField);
+    setTerrainHeightField(terrain.field);
     return () => setTerrainHeightField(null);
-  }, [heightField]);
+  }, [terrain]);
 
   useEffect(
     () => () => {
-      geometry.dispose();
+      terrain.geometry.dispose();
+      terrain.lowDetailGeometry.dispose();
       material.dispose();
       bake.texture.dispose();
     },
-    [geometry, material, bake]
+    [terrain, material, bake]
   );
 
   // The sea is drawn here because its shallows and foam come from the terrain's heightmap.
   return (
     <>
-      <mesh geometry={geometry} material={material} position={POSITION} rotation={ROTATION} scale={TERRAIN_SCALE} receiveShadow />
-      <Sea heightField={heightField} />
-      <DistantIslands geometry={geometry} material={material} />
+      <mesh geometry={terrain.geometry} material={material} receiveShadow />
+      <Sea heightField={terrain.field} />
+      <DistantIslands geometry={terrain.lowDetailGeometry} material={material} />
     </>
   );
 }

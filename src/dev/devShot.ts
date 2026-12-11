@@ -21,6 +21,9 @@ const VIEWS: Record<string, ShotView> = {
   low: { x: 500, z: -700, height: 50, heading: -30, pitch: 0 },
   coast: { x: 1900, z: 300, height: 70, heading: -100, pitch: -3 },
   bergs: { x: 2300, z: -1500, height: 60, heading: 10, pitch: -4 },
+  high: { x: -600, z: -2200, height: 1400, heading: 200, pitch: -12 },
+  edge: { x: 300, z: -2500, height: 120, heading: 180, pitch: -2 },
+  seaclose: { x: -2000, z: 800, height: 25, heading: 120, pitch: -10 },
   sun: { x: 900, z: -900, height: 250, heading: -35, pitch: 8 },
 };
 
@@ -56,4 +59,9 @@ export function markDevShotFrame(): void {
   if (!devShotName()) return;
   framesRendered++;
   if (framesRendered === SETTLE_FRAMES) (window as unknown as { __shotReady: boolean }).__shotReady = true;
+}
+
+/** Dev screenshots: `&fire=1` holds the trigger while parked, to check tracers and muzzle flashes. */
+export function devShotFiring(): boolean {
+  return devShotName() !== null && new URLSearchParams(window.location.search).get('fire') === '1';
 }

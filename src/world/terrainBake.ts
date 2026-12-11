@@ -1,28 +1,23 @@
 import { DataTexture, LinearFilter, RGBAFormat, Vector3 } from 'three';
 import type { HeightField } from './heightField';
 
-const RESOLUTION = 512;
+const RESOLUTION = 768;
 const SHADOW_STEP = 8;
 const SHADOW_DISTANCE = 2500;
 /** Height in metres the terrain must rise above the sun ray for a full shadow (soft edges). */
-const SHADOW_SOFTNESS = 20;
+const SHADOW_SOFTNESS = 8;
 const OCCLUSION_RADIUS = 45;
 const OCCLUSION_DEPTH = 70;
-/** Spacing of the height samples used for the smooth normals, metres. */
-const NORMAL_STEP = 6;
 
 export interface TerrainBake {
-  /**
-   * R = sun visibility (0 in a mountain's shadow), G = ambient occlusion (darker in valleys),
-   * B/A = the smooth surface normal's x/z (y is rebuilt in the shader), remapped to 0..1.
-   */
+  /** R = sun visibility (0 in a mountain's shadow), G = ambient occlusion (darker in valleys). */
   texture: DataTexture;
   /** World x/z extent the texture covers: minX, minZ, width, depth. */
   bounds: [number, number, number, number];
 }
 
 /**
- * Bakes mountain shadows, valley occlusion and smooth normals into a texture over the island, by marching
+ * Bakes mountain shadows and valley occlusion into a texture over the island, by marching
  * towards the sun through the heightmap. Sampled per pixel by the terrain material, so shadow
  * edges stay smooth however big the terrain's triangles are.
  */
@@ -68,16 +63,10 @@ export function bakeTerrainLighting(field: HeightField, sunDirection: Vector3): 
       const sunken = samples > 0 ? around / samples - y : 0;
       const occlusion = 1 - Math.min(Math.max(sunken / OCCLUSION_DEPTH, 0), 1) * 0.6;
 
-      // Smooth normal from the heightmap: the mesh's own normals are faceted by its large triangles.
-      const dx = ((field.sample(x + NORMAL_STEP, z) ?? y) - (field.sample(x - NORMAL_STEP, z) ?? y)) / (2 * NORMAL_STEP);
-      const dz = ((field.sample(x, z + NORMAL_STEP) ?? y) - (field.sample(x, z - NORMAL_STEP) ?? y)) / (2 * NORMAL_STEP);
-      const length = Math.hypot(dx, 1, dz);
-
       const k = (j * RESOLUTION + i) * 4;
       data[k] = visibility * 255;
       data[k + 1] = occlusion * 255;
-      data[k + 2] = (-dx / length * 0.5 + 0.5) * 255;
-      data[k + 3] = (-dz / length * 0.5 + 0.5) * 255;
+      data[k + 3] = 255;
     }
   }
 
