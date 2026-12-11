@@ -2,7 +2,10 @@ import { Box, Button, Typography } from '@mui/material';
 import useGameStore from '../store/store';
 
 export const Menu = () => {
-  const { gameRunning, setGameRunning, targetsRemaining, setTargetsRemaining } = useGameStore();
+  const gameRunning = useGameStore((s) => s.gameRunning);
+  const setGameRunning = useGameStore((s) => s.setGameRunning);
+  const targetsRemaining = useGameStore((s) => s.targetsRemaining);
+  const setTargetsRemaining = useGameStore((s) => s.setTargetsRemaining);
 
   const handleStart = () => {
     setGameRunning(true);

@@ -1,87 +1,89 @@
-import { useState, useMemo, useEffect } from 'react';
-import { BufferGeometry, Quaternion, TorusGeometry, Vector3 } from 'three';
-import { mergeBufferGeometries } from 'three-stdlib';
+import { useEffect, useMemo, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { planePosition } from './Airplane';
+import { Quaternion, TorusGeometry, Vector3 } from 'three';
+import { plane } from '../flight/planeState';
 import useGameStore from '../store/store';
 
-interface Target {
+interface Ring {
+  id: number;
   center: Vector3;
+  /** Unit normal of the ring's plane. */
   direction: Vector3;
-  hit: boolean;
+  rotation: Quaternion;
 }
 
-function randomPoint(scale?: Vector3): Vector3 {
-  return new Vector3(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1).multiply(
-    scale || new Vector3(1, 1, 1)
-  );
+const RING_COUNT = 9;
+const RING_RADIUS = 0.15;
+const SPAWN_EXTENT = new Vector3(3, 0.5, 3);
+const RING_AXIS = new Vector3(0, 0, 1);
+
+function randomPoint(scale: Vector3): Vector3 {
+  return new Vector3(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1).multiply(scale);
 }
 
-const TARGET_RAD = 0.15;
+function createRings(): Ring[] {
+  return Array.from({ length: RING_COUNT }, (_, id) => {
+    const direction = randomPoint(new Vector3(1, 1, 1)).normalize();
+    return {
+      id,
+      center: randomPoint(SPAWN_EXTENT),
+      direction,
+      rotation: new Quaternion().setFromUnitVectors(RING_AXIS, direction),
+    };
+  });
+}
+
+const toPrevious = new Vector3();
+const toCurrent = new Vector3();
+const crossing = new Vector3();
+
+/**
+ * True when the plane's movement this frame (previous -> current position) passed through the ring.
+ * Testing the whole segment means fast planes or slow frames can't skip over a ring.
+ */
+function flewThrough(ring: Ring): boolean {
+  const before = ring.direction.dot(toPrevious.subVectors(plane.previousPosition, ring.center));
+  const after = ring.direction.dot(toCurrent.subVectors(plane.position, ring.center));
+  if (before === after || Math.sign(before) === Math.sign(after)) return false;
+
+  const t = before / (before - after);
+  crossing.lerpVectors(plane.previousPosition, plane.position, t);
+  return crossing.distanceTo(ring.center) < RING_RADIUS;
+}
 
 export default function Targets() {
-  const { targetsRemaining, setTargetsRemaining, gameRunning, setGameRunning } = useGameStore();
-  const [targets, setTargets] = useState<Target[]>([]);
+  const gameRunning = useGameStore((s) => s.gameRunning);
+  const setTargetsRemaining = useGameStore((s) => s.setTargetsRemaining);
+  const setGameRunning = useGameStore((s) => s.setGameRunning);
+  const [rings, setRings] = useState<Ring[]>([]);
+  const geometry = useMemo(() => new TorusGeometry(RING_RADIUS, 0.01, 5, 50), []);
+
+  useEffect(() => () => geometry.dispose(), [geometry]);
 
   useEffect(() => {
-    if (gameRunning && targetsRemaining >= 9) {
-      const arr: Target[] = [];
-      for (let i = 0; i < targetsRemaining; i++) {
-        arr.push({
-          center: randomPoint(new Vector3(3, 0.5, 3)),
-          direction: randomPoint().normalize(),
-          hit: false,
-        });
-      }
-      setTargets(arr);
-    }
-  }, [targetsRemaining, gameRunning]);
-
-  const geometry = useMemo(() => {
-    let geo: BufferGeometry | null = null;
-
-    targets.forEach((target) => {
-      const torusGeo = new TorusGeometry(TARGET_RAD, 0.01, 5, 50);
-      torusGeo.applyQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), target.direction));
-      torusGeo.translate(target.center.x, target.center.y, target.center.z);
-
-      if (!geo) geo = torusGeo;
-      else geo = mergeBufferGeometries([geo, torusGeo]);
-    });
-
-    return geo;
-  }, [targets]);
+    if (!gameRunning) return;
+    const fresh = createRings();
+    setRings(fresh);
+    setTargetsRemaining(fresh.length);
+  }, [gameRunning, setTargetsRemaining]);
 
   useFrame(() => {
-    targets.forEach((target) => {
-      const v = planePosition.clone().sub(target.center);
-      const dist = target.direction.dot(v);
-      const projected = planePosition.clone().sub(target.direction.clone().multiplyScalar(dist));
+    if (!gameRunning || rings.length === 0) return;
+    const remaining = rings.filter((ring) => !flewThrough(ring));
+    if (remaining.length === rings.length) return;
 
-      const hitDist = projected.distanceTo(target.center);
-      if (hitDist < TARGET_RAD && Math.abs(dist) < 0.005) {
-        target.hit = true;
-      }
-    });
-
-    const atLeastOneHit = targets.find((target) => target.hit);
-    if (atLeastOneHit) {
-      const remainingTargets = targets.filter((target) => !target.hit);
-      setTargets(remainingTargets);
-      setTargetsRemaining(remainingTargets.length);
-      if (remainingTargets.length == 0) {
-        setGameRunning(false);
-      }
-    }
+    setRings(remaining);
+    setTargetsRemaining(remaining.length);
+    if (remaining.length === 0) setGameRunning(false);
   });
 
   return (
     <>
-      {geometry && (
-        <mesh geometry={geometry}>
+      {rings.map((ring) => (
+        <mesh key={ring.id} geometry={geometry} position={ring.center} quaternion={ring.rotation}>
           <meshStandardMaterial wireframe={true} metalness={1} />
         </mesh>
-      )}
+      ))}
     </>
   );
 }

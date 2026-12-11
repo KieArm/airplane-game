@@ -4,6 +4,7 @@ import SphereEnv from './components/SphereEnv';
 import IcyTerrain from './components/IcyTerrain';
 import Airplane from './components/Airplane';
 import Targets from './components/Targets';
+import GameAudio from './components/GameAudio';
 
 import { MotionBlur } from './components/MotionBlur';
 
@@ -17,6 +18,7 @@ export default function App() {
       <IcyTerrain />
       <Airplane />
       <Targets />
+      <GameAudio />
 
       <EffectComposer>
         <MotionBlur />

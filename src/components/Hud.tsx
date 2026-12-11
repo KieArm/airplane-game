@@ -8,14 +8,13 @@ import { Image } from 'mui-image';
 import useGameStore from '../store/store';
 
 export const Hud = () => {
-  const { targetsRemaining, speed, turboing, gameRunning, music, setMusic, sound, setSound } = useGameStore();
-  let airplaneSpeed = '100';
-  if (speed < 0.001) {
-    airplaneSpeed = '50';
-  }
-  if (turboing) {
-    airplaneSpeed = '200';
-  }
+  const targetsRemaining = useGameStore((s) => s.targetsRemaining);
+  const airspeed = useGameStore((s) => s.airspeed);
+  const gameRunning = useGameStore((s) => s.gameRunning);
+  const music = useGameStore((s) => s.music);
+  const setMusic = useGameStore((s) => s.setMusic);
+  const sound = useGameStore((s) => s.sound);
+  const setSound = useGameStore((s) => s.setSound);
 
   const toggleMusic = () => {
     setMusic(!music);
@@ -174,7 +173,7 @@ export const Hud = () => {
                 SPEED
               </Typography>
               <Box display='flex' alignSelf='center'>
-                <Typography sx={{ fontSize: '20px', color: 'white' }}>{gameRunning ? airplaneSpeed : '0'}</Typography>
+                <Typography sx={{ fontSize: '20px', color: 'white' }}>{gameRunning ? airspeed : 0}</Typography>
               </Box>
             </Box>
           </Box>

@@ -1,7 +1,11 @@
 import { forwardRef, useMemo } from 'react';
 import { Uniform } from 'three';
 import { Effect } from 'postprocessing';
-import { turbo } from '../controls/controls';
+import { plane } from '../flight/planeState';
+import { easeOutQuad } from '../flight/easing';
+
+/** Blur strength at full turbo. The shader's offsets grow quickly, so keep this small. */
+const MAX_STRENGTH = 0.6;
 
 // fragmentShader from: https://docs.pmnd.rs/react-postprocessing/effects/custom-effects
 const fragmentShader = `
@@ -41,7 +45,7 @@ class MotionBlurImpl extends Effect {
 
   update() {
     const strength = this.uniforms.get('strength');
-    if (strength) strength.value = turbo * 10;
+    if (strength) strength.value = easeOutQuad(plane.turbo) * MAX_STRENGTH;
   }
 }
 

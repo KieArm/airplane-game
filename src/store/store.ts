@@ -1,14 +1,14 @@
 import { create } from 'zustand';
 
+// UI-facing game state only. Per-frame flight data lives in `flight/planeState` so it never
+// triggers React renders; the HUD gets a rounded airspeed that only changes when it actually changes.
 interface GameState {
   gameRunning: boolean;
   setGameRunning: (value: boolean) => void;
   targetsRemaining: number;
   setTargetsRemaining: (value: number) => void;
-  speed: number;
-  setSpeed: (value: number) => void;
-  turboing: boolean;
-  setTurboing: (value: boolean) => void;
+  airspeed: number;
+  setAirspeed: (value: number) => void;
   music: boolean;
   setMusic: (value: boolean) => void;
   sound: boolean;
@@ -20,10 +20,8 @@ const useGameStore = create<GameState>((set) => ({
   setGameRunning: (value) => set({ gameRunning: value }),
   targetsRemaining: 9,
   setTargetsRemaining: (value) => set({ targetsRemaining: value }),
-  speed: 0.001,
-  setSpeed: (value) => set({ speed: value }),
-  turboing: false,
-  setTurboing: (value) => set({ turboing: value }),
+  airspeed: 0,
+  setAirspeed: (value) => set({ airspeed: value }),
   music: true,
   setMusic: (value) => set({ music: value }),
   sound: true,
