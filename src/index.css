@@ -3,6 +3,9 @@ body,
 #root {
   width: 100%;
   height: 100%;
+  /* Dynamic viewport height: follows Safari's toolbars showing and hiding, so the game always
+     fills the screen. Edge to edge, under the notch too (viewport-fit=cover in index.html). */
+  height: 100dvh;
   overflow: hidden;
   margin: 0;
 

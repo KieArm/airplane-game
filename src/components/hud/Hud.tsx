@@ -9,6 +9,7 @@ import useGameStore from '../../store/store';
 import { ControlsHint } from './ControlsHint';
 import { RingMarker } from './RingMarker';
 import { TouchControls } from './TouchControls';
+import { FpsCounter } from './FpsCounter';
 import { isTouchDevice } from '../../input/device';
 import { glassPanel } from './glass';
 
@@ -87,6 +88,7 @@ export const Hud = () => {
   const inRun = phase === 'playing' || phase === 'paused';
   return (
     <>
+      <FpsCounter />
       <CornerButtons />
       {inRun && <FlightReadouts />}
       <RingMarker />

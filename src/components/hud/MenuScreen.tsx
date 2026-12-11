@@ -27,7 +27,7 @@ export function MenuScreen({ title, children, actions }: { title: string; childr
         width: 340,
         maxWidth: '90vw',
         // Phones in landscape are short: scroll rather than spill off the screen.
-        maxHeight: '92vh',
+        maxHeight: '92dvh',
         overflowY: 'auto',
         touchAction: 'pan-y',
       }}
