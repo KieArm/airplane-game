@@ -52,7 +52,7 @@ void main() {
 
   gl_FragColor = vec4(color + glow, 1.0);
   #include <tonemapping_fragment>
-  #include <encodings_fragment>
+  #include <colorspace_fragment>
   // Fade into the fog colour at and below the horizon, at the same stage three applies fog to
   // other materials (after tone mapping), so the hazy sea and the sky meet without a seam.
   gl_FragColor.rgb = mix(fogColor, gl_FragColor.rgb, smoothstep(-0.005, 0.09, height));

@@ -54,7 +54,7 @@ void main() {
   vec3 color = mix(shadowColor, sunColor, clamp(vShade * 0.8 + noise * 0.4, 0.0, 1.0));
   gl_FragColor = vec4(color, alpha);
   #include <tonemapping_fragment>
-  #include <encodings_fragment>
+  #include <colorspace_fragment>
   #include <fog_fragment>
 }
 `;
@@ -114,8 +114,8 @@ function createCloudMaterial(): ShaderMaterial {
 }
 
 export default function CloudLayer() {
-  const geometry = useMemo(createCloudGeometry, []);
-  const material = useMemo(createCloudMaterial, []);
+  const geometry = useMemo(() => createCloudGeometry(), []);
+  const material = useMemo(() => createCloudMaterial(), []);
   useEffect(
     () => () => {
       geometry.dispose();

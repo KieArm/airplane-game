@@ -10,13 +10,15 @@ const MODEL_URL = './models/props/icebergs.glb';
 const SHAPE_NODES = ['Iceberg_0', 'Iceberg_1', 'Iceberg_2'] as const;
 
 export default function Icebergs() {
-  const { nodes } = useGLTF(MODEL_URL, false) as IcebergGLTF;
+  const { nodes } = useGLTF(MODEL_URL, false) as unknown as IcebergGLTF;
   return (
     <>
       {icebergs.map((berg, i) => {
         const node = nodes[SHAPE_NODES[berg.shape]];
         return (
           <mesh
+            // A fixed list that never reorders: the index is its identity.
+            // eslint-disable-next-line @eslint-react/no-array-index-key
             key={i}
             geometry={node.geometry}
             material={node.material}

@@ -17,7 +17,8 @@ const PIXEL_RATIO: Record<Quality, number | [number, number]> = {
 export function GameCanvas() {
   const quality = useGameStore((s) => s.settings.quality);
   return (
-    <Canvas shadows dpr={PIXEL_RATIO[quality]}>
+    // 'percentage' = PCFShadowMap: three.js removed the soft variant R3F asks for by default.
+    <Canvas shadows='percentage' dpr={PIXEL_RATIO[quality]}>
       <Suspense fallback={null}>
         <App />
       </Suspense>

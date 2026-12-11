@@ -39,7 +39,7 @@ const planeMatrix = new Matrix4();
 export default function Airplane() {
   const flying = useGameStore((s) => s.phase === 'playing');
   const group = useRef<Group>(null);
-  const { nodes, materials, animations } = useGLTF(MODEL_URL, DRACO_DECODER_PATH) as PlaneGLTF;
+  const { nodes, materials, animations } = useGLTF(MODEL_URL, DRACO_DECODER_PATH) as unknown as PlaneGLTF;
   const { actions } = useAnimations(animations, group);
 
   useEffect(() => {

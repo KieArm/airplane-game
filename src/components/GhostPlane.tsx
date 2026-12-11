@@ -25,7 +25,7 @@ export default function GhostPlane() {
   const inRun = useGameStore((s) => s.phase === 'playing' || s.phase === 'paused');
   const enabled = useGameStore((s) => s.settings.ghost);
   const group = useRef<Group>(null);
-  const { nodes } = useGLTF(MODEL_URL, DRACO_DECODER_PATH) as PlaneGLTF;
+  const { nodes } = useGLTF(MODEL_URL, DRACO_DECODER_PATH) as unknown as PlaneGLTF;
   const material = useMemo(
     () => new MeshBasicMaterial({ color: '#5cc8ff', transparent: true, opacity: 0.5, depthWrite: false }),
     []

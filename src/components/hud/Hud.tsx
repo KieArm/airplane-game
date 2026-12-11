@@ -25,8 +25,8 @@ interface ReadoutProps {
 
 function Readout({ label, value, emphasis = false, warn = false }: ReadoutProps) {
   return (
-    <Box display='flex' flexDirection='column' alignItems='center' minWidth={64}>
-      <Typography variant='overline' lineHeight={1.4}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: 64 }}>
+      <Typography variant='overline' sx={{ lineHeight: 1.4 }}>
         {label}
       </Typography>
       <Typography sx={{ fontSize: emphasis ? 30 : 20, fontWeight: emphasis ? 700 : 500, color: warn ? '#ff6b5e' : 'inherit', lineHeight: 1.1 }}>
@@ -51,7 +51,7 @@ function CornerButtons() {
   const iconStyle = { color: 'white' };
 
   return (
-    <Box sx={{ position: 'absolute', top: 12, right: 12 }} display='flex' gap={0.5}>
+    <Box sx={{ position: 'absolute', top: 12, right: 12, display: 'flex', gap: 0.5 }}>
       {inRun && (
         <IconButton onClick={blurAfter(togglePause)} aria-label='Pause'>
           <PauseIcon sx={iconStyle} />
@@ -73,7 +73,9 @@ function FlightReadouts() {
   const multiplier = useGameStore((s) => s.multiplier);
   const airspeed = useGameStore((s) => s.airspeed);
   return (
-    <Box sx={{ ...glassPanel, position: 'absolute', top: 16, left: '50%', transform: 'translateX(-50%)' }} display='flex' gap={2} px={2.5} py={1}>
+    <Box
+      sx={{ ...glassPanel, position: 'absolute', top: 16, left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: 2, px: 2.5, py: 1 }}
+    >
       <Readout label='Score' value={score.toLocaleString()} />
       <Readout label='Combo' value={`x${multiplier}`} />
       <Readout label='Time' value={String(timeLeft)} emphasis warn={timeLeft <= LOW_TIME} />

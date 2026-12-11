@@ -86,11 +86,11 @@ function HoldButton({ input, label, size, sx }: { input: ButtonKey; label: strin
       }}
       onPointerUp={() => set(false)}
       onPointerCancel={() => set(false)}
-      display='flex'
-      alignItems='center'
-      justifyContent='center'
       sx={{
         ...glassPanel,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
         position: 'absolute',
         width: size,
         height: size,

@@ -1,4 +1,4 @@
-import { forwardRef, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Uniform } from 'three';
 import { Effect } from 'postprocessing';
 import { plane } from '../flight/planeState';
@@ -52,7 +52,7 @@ class MotionBlurImpl extends Effect {
   }
 }
 
-export const MotionBlur = forwardRef<MotionBlurImpl>(function MotionBlur(_props, ref) {
+export const MotionBlur = () => {
   const effect = useMemo(() => new MotionBlurImpl(), []);
-  return <primitive ref={ref} object={effect} dispose={null} />;
-});
+  return <primitive object={effect} dispose={null} />;
+};

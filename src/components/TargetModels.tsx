@@ -80,6 +80,8 @@ export default function TargetModels() {
   return (
     <>
       {slots.map((kind, index) => (
+        // A fixed list that never reorders: the slot index is its identity.
+        // eslint-disable-next-line @eslint-react/no-array-index-key
         <TargetModel key={index} index={index} kind={kind} />
       ))}
     </>

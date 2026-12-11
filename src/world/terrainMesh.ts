@@ -61,7 +61,7 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
-function blur(heights: Float32Array, size: number): Float32Array {
+function blur(heights: Float32Array<ArrayBuffer>, size: number): Float32Array<ArrayBuffer> {
   const out = new Float32Array(heights.length);
   for (let j = 0; j < size; j++) {
     for (let i = 0; i < size; i++) {

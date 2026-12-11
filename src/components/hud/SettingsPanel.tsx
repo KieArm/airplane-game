@@ -22,7 +22,7 @@ interface ChoiceProps<T extends string> {
 
 function Choice<T extends string>({ label, value, options, onChange }: ChoiceProps<T>) {
   return (
-    <Box display='flex' justifyContent='space-between' alignItems='center'>
+    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
       <Typography>{label}</Typography>
       <ToggleButtonGroup exclusive size='small' value={value} onChange={(_, next: T | null) => next && onChange(next)}>
         {options.map((option) => (

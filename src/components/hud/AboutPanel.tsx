@@ -25,10 +25,10 @@ function Credit({ children }: { children: ReactNode }) {
 export function AboutPanel({ onBack }: { onBack: () => void }) {
   return (
     <MenuScreen title='About' actions={[{ label: 'Back', onClick: onBack, primary: true }]}>
-      <Typography variant='body2' textAlign='left'>
+      <Typography variant='body2' sx={{ textAlign: 'left' }}>
         A silly little flying game. Fly through rings for time, shoot things for points, try not to hit a mountain.
       </Typography>
-      <Box textAlign='left'>
+      <Box sx={{ textAlign: 'left' }}>
         <Typography variant='overline' sx={{ opacity: 0.85 }}>
           Credits
         </Typography>

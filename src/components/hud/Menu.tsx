@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Typography } from '@mui/material';
 import useGameStore from '../../store/store';
 import type { MenuAction } from './MenuScreen';
@@ -36,11 +36,14 @@ export const Menu = () => {
   const worldReady = useGameStore((s) => s.worldReady);
   const [screen, setScreen] = useState<SubScreen>('main');
   const [shareLabel, setShareLabel] = useState(SHARE_LABEL);
+  const [shownPhase, setShownPhase] = useState(phase);
 
-  useEffect(() => {
+  // A new phase opens on its main screen (reset during render, as React recommends over an effect).
+  if (phase !== shownPhase) {
+    setShownPhase(phase);
     setScreen('main');
     setShareLabel(SHARE_LABEL);
-  }, [phase]);
+  }
 
   const share = () => {
     void shareScore(score, seed).then((result) => {

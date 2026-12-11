@@ -55,7 +55,9 @@ export default function GameAudio() {
   }, [camera, tracks]);
 
   useEffect(() => {
-    tracks.music.setBuffer(musicBuffer).setLoop(true).setVolume(MUSIC_VOLUME);
+    tracks.music.setBuffer(musicBuffer);
+    tracks.music.setLoop(true);
+    tracks.music.setVolume(MUSIC_VOLUME);
   }, [tracks, musicBuffer]);
 
   useEffect(() => {

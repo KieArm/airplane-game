@@ -30,13 +30,13 @@ export function MenuScreen({ title, children, actions }: { title: string; childr
         maxHeight: '92dvh',
         overflowY: 'auto',
         touchAction: 'pan-y',
+        textAlign: 'center',
+        p: 3,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'stretch',
+        gap: 1.5,
       }}
-      textAlign='center'
-      p={3}
-      display='flex'
-      flexDirection='column'
-      alignItems='stretch'
-      gap={1.5}
     >
       <Typography sx={{ fontSize: 30, fontWeight: 600 }}>{title}</Typography>
       {children}
