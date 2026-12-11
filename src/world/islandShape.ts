@@ -1,5 +1,6 @@
 import type { HeightField } from './heightField';
 import { createGridHeightField } from './heightField';
+import { fbm, valueNoise } from './noise2d';
 import { SEA_LEVEL } from './worldConfig';
 
 // The island's large-scale shape, made in code: a wobbly coastline, rolling lowland, a ridged
@@ -31,41 +32,6 @@ const SPINE_START = { x: -800, z: -450 };
 const SPINE_END = { x: 650, z: 550 };
 const SPINE_WIDTH = 850;
 const PEAK = { x: 420, z: 380, height: 150, radius: 220 };
-const SEED = 7.31;
-
-function hash(x: number, y: number): number {
-  const h = Math.sin(x * 127.1 + y * 311.7 + SEED * 74.7) * 43758.5453;
-  return h - Math.floor(h);
-}
-
-function valueNoise(x: number, y: number): number {
-  const x0 = Math.floor(x);
-  const y0 = Math.floor(y);
-  const fx = x - x0;
-  const fy = y - y0;
-  const u = fx * fx * (3 - 2 * fx);
-  const v = fy * fy * (3 - 2 * fy);
-  const a = hash(x0, y0);
-  const b = hash(x0 + 1, y0);
-  const c = hash(x0, y0 + 1);
-  const d = hash(x0 + 1, y0 + 1);
-  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-}
-
-/** Smooth multi-octave noise, about 0..1. */
-function fbm(x: number, y: number, octaves: number): number {
-  let sum = 0;
-  let amplitude = 0.5;
-  let frequency = 1;
-  let total = 0;
-  for (let octave = 0; octave < octaves; octave++) {
-    sum += valueNoise(x * frequency, y * frequency) * amplitude;
-    total += amplitude;
-    frequency *= 2.03;
-    amplitude *= 0.5;
-  }
-  return sum / total;
-}
 
 /** Ridged multi-octave noise, about 0..1: sharp crests, like mountain ridges. */
 function ridged(x: number, y: number, octaves: number): number {
