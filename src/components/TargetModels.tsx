@@ -8,7 +8,6 @@ import { TARGET_KINDS, targets } from '../game/targets';
 
 const MODEL_URLS: Record<TargetKind, string> = {
   balloon: './models/props/balloon.glb',
-  tank: './models/props/cardboard-tank.glb',
   blimp: './models/props/blimp.glb',
 };
 /** Material in the balloon model that takes each balloon's colour. */

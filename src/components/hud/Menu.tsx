@@ -77,7 +77,7 @@ export const Menu = () => {
   return (
     <MenuScreen title='Airplane Game' actions={[{ label: worldReady ? 'Start' : 'Loading…', onClick: startRun, primary: true, disabled: !worldReady }, ...extras]}>
       <Typography variant='body2' sx={{ opacity: 0.9 }}>
-        Fly through rings for time, shoot balloons, tanks and blimps for points. Chain them for a combo.
+        Fly through rings for time, shoot balloons and blimps for points. Chain them for a combo.
       </Typography>
       <Typography variant='caption' sx={{ opacity: 0.8 }}>
         Course: {seed}

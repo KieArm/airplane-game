@@ -1,10 +1,9 @@
 import { Vector3 } from 'three';
 import type { Rng } from './random';
 import { pick, randomBetween } from './random';
-import { groundHeight } from '../world/ground';
-import { isFlatLand, randomIslandPoint } from '../world/spawning';
+import { randomIslandPoint } from '../world/spawning';
 
-export type TargetKind = 'balloon' | 'tank' | 'blimp';
+export type TargetKind = 'balloon' | 'blimp';
 
 interface HitSphere {
   /** Offset from the target's origin: x sideways, y up, z along its heading. */
@@ -31,14 +30,6 @@ export const TARGET_KINDS: Record<TargetKind, TargetKindConfig> = {
     onContact: 'pop',
     spheres: [{ offset: new Vector3(0, 0, 0), radius: 4.2 }],
     debrisColor: '#d8241c',
-  },
-  tank: {
-    count: 6,
-    health: 3,
-    points: 150,
-    onContact: 'crash',
-    spheres: [{ offset: new Vector3(0, 1.8, 0), radius: 4.5 }],
-    debrisColor: '#9e7344',
   },
   blimp: {
     count: 2,
@@ -81,15 +72,14 @@ let rng: Rng = Math.random;
 
 const PLACEMENT_ATTEMPTS = 40;
 
-function isGoodSpot(kind: TargetKind, point: Vector3, avoid: Vector3 | null): boolean {
-  if (avoid && point.distanceTo(avoid) < RESPAWN_MIN_DISTANCE) return false;
-  return kind !== 'tank' || isFlatLand(point.x, point.z);
+function isGoodSpot(point: Vector3, avoid: Vector3 | null): boolean {
+  return !avoid || point.distanceTo(avoid) >= RESPAWN_MIN_DISTANCE;
 }
 
 /** Picks a spot for the target. If no attempt finds a good one, the last candidate is used anyway. */
 function placeTarget(target: Target, avoid: Vector3 | null): void {
   let point = randomIslandPoint(rng);
-  for (let attempt = 1; attempt < PLACEMENT_ATTEMPTS && !isGoodSpot(target.kind, point, avoid); attempt++) {
+  for (let attempt = 1; attempt < PLACEMENT_ATTEMPTS && !isGoodSpot(point, avoid); attempt++) {
     point = randomIslandPoint(rng);
   }
 
@@ -155,8 +145,6 @@ export function updateTargets(dt: number, planePosition: Vector3): void {
       );
       // Tangent to the circle, travelling in the direction of increasing phase.
       target.heading = Math.atan2(-Math.sin(target.phase), Math.cos(target.phase));
-    } else {
-      target.position.y = groundHeight(target.position.x, target.position.z);
     }
   }
 }
