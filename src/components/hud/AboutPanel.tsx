@@ -48,7 +48,12 @@ export function AboutPanel({ onBack }: { onBack: () => void }) {
             Music: The Arplands by{' '}
             <ExternalLink href='https://opengameart.org/content/the-arplands'>LordZintick</ExternalLink>, CC0
           </Credit>
-          <Credit>Engine and sound effects synthesised in the browser</Credit>
+          <Credit>
+            Engine:{' '}
+            <ExternalLink href='https://opengameart.org/content/airplane-prop-loop'>Airplane prop loop</ExternalLink> by AntumDeluge,
+            from a recording by jakobthiesen, <ExternalLink href='https://creativecommons.org/licenses/by/3.0/'>CC BY 3.0</ExternalLink>
+          </Credit>
+          <Credit>Sound effects synthesised in the browser</Credit>
           <Credit>Built with React, three.js and React Three Fiber</Credit>
         </Box>
       </Box>

@@ -16,16 +16,23 @@ const MUSIC_URL = './sounds/the-arplands.mp3';
  */
 const MUSIC_LOOP_START = 1105 / 48000;
 const MUSIC_LOOP_END = MUSIC_LOOP_START + 144;
+/**
+ * A 4.9 s propeller loop (216399 samples at 44.1 kHz), with 0.1 s of the loop's own end before it
+ * and start after it, so the MP3 encoder's smearing at the file's edges falls outside the loop.
+ * Seconds.
+ */
+const ENGINE_URL = './sounds/propeller-loop.mp3';
+const ENGINE_LOOP_START = (1105 + 4410) / 44100;
+const ENGINE_LOOP = { start: ENGINE_LOOP_START, end: ENGINE_LOOP_START + 216399 / 44100 };
 
 interface Tracks {
   listener: AudioListener;
   music: Audio;
-  engine: EngineSound;
 }
 
 function createTracks(): Tracks {
   const listener = new AudioListener();
-  return { listener, music: new Audio(listener), engine: createEngineSound(listener.context, listener.getInput()) };
+  return { listener, music: new Audio(listener) };
 }
 
 function setPlaying(track: Audio, shouldPlay: boolean): void {
@@ -34,7 +41,7 @@ function setPlaying(track: Audio, shouldPlay: boolean): void {
 }
 
 // The camera always sits right behind the plane, so nothing needs positional audio: the music,
-// the synthesised engine and the sound effects all play through one listener. Renders nothing.
+// the engine and the sound effects all play through one listener. Renders nothing.
 export default function GameAudio() {
   const flying = useGameStore((s) => s.phase === 'playing');
   // Music keeps going while paused; the engine stops.
@@ -44,7 +51,10 @@ export default function GameAudio() {
 
   const camera = useThree((s) => s.camera);
   const [tracks] = useState(createTracks);
-  const musicBuffer = useLoader(AudioLoader, MUSIC_URL);
+  const [musicBuffer, engineBuffer] = useLoader(AudioLoader, [MUSIC_URL, ENGINE_URL]);
+  const [engine] = useState<EngineSound>(() =>
+    createEngineSound(tracks.listener.context, tracks.listener.getInput(), engineBuffer, ENGINE_LOOP)
+  );
 
   useEffect(() => {
     connectSfx(tracks.listener.context, tracks.listener.getInput());
@@ -73,19 +83,19 @@ export default function GameAudio() {
     // Browsers start the audio context suspended until a user gesture; Start is that gesture.
     if (inRun) void tracks.listener.context.resume();
     setPlaying(tracks.music, music && inRun);
-    tracks.engine.setRunning(sound && flying);
-  }, [tracks, flying, inRun, music, sound]);
+    engine.setRunning(sound && flying);
+  }, [tracks, engine, flying, inRun, music, sound]);
 
   useFrame(() => {
-    if (flying) tracks.engine.update(plane.airspeed / TURBO_SPEED, plane.turbo);
+    if (flying) engine.update(plane.airspeed / TURBO_SPEED, plane.turbo);
   });
 
   useEffect(
     () => () => {
       tracks.music.stop();
-      tracks.engine.setRunning(false);
+      engine.setRunning(false);
     },
-    [tracks]
+    [tracks, engine]
   );
 
   return null;
