@@ -95,7 +95,7 @@ export default function Airplane() {
       <group dispose={null} scale={PLANE_MODEL_SCALE}>
         <group name='RootNode'>
           <group name='propeler' position={[0, 0.093, 377.462]} rotation={[-Math.PI / 2, 0, 0]} scale={100}>
-            <mesh name='propeler_BLADES_0' geometry={nodes.propeler_BLADES_0.geometry} material={materials.BLADES} />
+            <mesh name='propeler_BLADES_0' castShadow geometry={nodes.propeler_BLADES_0.geometry} material={materials.BLADES} />
           </group>
         </group>
         <mesh
@@ -104,6 +104,7 @@ export default function Airplane() {
           material={materials.Wings}
           rotation={[-Math.PI / 2, 0, 0]}
           scale={100}
+          castShadow
         />
         <mesh
           name='FUZELAGE_Fuzelage_0'
@@ -111,6 +112,7 @@ export default function Airplane() {
           material={materials.Fuzelage}
           rotation={[-Math.PI / 2, 0, 0]}
           scale={100}
+          castShadow
         />
         <mesh
           name='PROPELER_Cone_0'
@@ -118,6 +120,7 @@ export default function Airplane() {
           material={materials.Cone}
           rotation={[-Math.PI / 2, 0, 0]}
           scale={100}
+          castShadow
         />
         <mesh
           name='EXHAUST_EXHAUST_0'
@@ -125,6 +128,7 @@ export default function Airplane() {
           material={materials.EXHAUST}
           rotation={[-Math.PI / 2, 0, 0]}
           scale={100}
+          castShadow
         />
         <mesh
           name='CANNON_CANNON_0'
@@ -132,6 +136,7 @@ export default function Airplane() {
           material={materials.CANNON}
           rotation={[-Math.PI / 2, 0, 0]}
           scale={100}
+          castShadow
         />
       </group>
     </group>

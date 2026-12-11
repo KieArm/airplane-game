@@ -100,7 +100,7 @@ export default function Targets() {
     <>
       {rings.map((ring) => (
         <mesh key={ring.id} geometry={geometry} position={ring.center} quaternion={ring.rotation}>
-          <meshStandardMaterial wireframe={true} metalness={1} />
+          <meshStandardMaterial color='#ffc94a' emissive='#ffb020' emissiveIntensity={2.5} toneMapped={false} />
         </mesh>
       ))}
     </>

@@ -1,26 +1,29 @@
-import { PerspectiveCamera, Environment } from '@react-three/drei';
-import { EffectComposer } from '@react-three/postprocessing';
-import SphereEnv from './components/SphereEnv';
+import { PerspectiveCamera } from '@react-three/drei';
+import { Bloom, EffectComposer } from '@react-three/postprocessing';
+import WorldSky from './components/environment/WorldSky';
+import SunLight from './components/environment/SunLight';
+import Sea from './components/environment/Sea';
 import IcyTerrain from './components/IcyTerrain';
 import Airplane from './components/Airplane';
 import Targets from './components/Targets';
 import GameAudio from './components/GameAudio';
-
 import { MotionBlur } from './components/MotionBlur';
 
 export default function App() {
   return (
     <>
-      <SphereEnv />
-      <Environment background={false} files={'./textures/puresky2k.hdr'} />
-      <PerspectiveCamera makeDefault near={0.5} far={20000} />
+      <WorldSky />
+      <SunLight />
+      <PerspectiveCamera makeDefault near={2} far={20000} />
 
       <IcyTerrain />
+      <Sea />
       <Airplane />
       <Targets />
       <GameAudio />
 
       <EffectComposer>
+        <Bloom luminanceThreshold={1} luminanceSmoothing={0.2} intensity={0.8} mipmapBlur />
         <MotionBlur />
       </EffectComposer>
     </>
