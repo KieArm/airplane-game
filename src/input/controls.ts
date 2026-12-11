@@ -1,7 +1,8 @@
 import { isKeyDown } from './keyboard';
 import { touchInput } from './touch';
+import { readGamepad } from './gamepad';
 
-// Every input source (keyboard, touch stick and buttons) merged into one set of controls,
+// Every input source (keyboard, touch stick and buttons, gamepad) merged into one set of controls,
 // so the flight model and guns don't care where they came from.
 
 export interface Controls {
@@ -9,7 +10,7 @@ export interface Controls {
   roll: number;
   /** -1..1, + = nose down (W, stick pushed up), before the invert setting. */
   pitch: number;
-  /** -1..1, + = yaw left (Q). Keyboard only: on touch, banking turns the plane. */
+  /** -1..1, + = yaw left (Q). Keyboard and gamepad; on touch, banking turns the plane. */
   yaw: number;
   fire: boolean;
   turbo: boolean;
@@ -25,12 +26,13 @@ function clampUnit(value: number): number {
 }
 
 export function readControls(): Controls {
+  const pad = readGamepad();
   return {
-    roll: clampUnit(axis('d', 'a') + touchInput.stickX),
-    pitch: clampUnit(axis('w', 's') + touchInput.stickY),
-    yaw: axis('q', 'e'),
-    fire: isKeyDown(' ') || touchInput.fire,
-    turbo: isKeyDown('shift') || touchInput.turbo,
-    brake: isKeyDown('x') || touchInput.brake,
+    roll: clampUnit(axis('d', 'a') + touchInput.stickX + pad.roll),
+    pitch: clampUnit(axis('w', 's') + touchInput.stickY + pad.pitch),
+    yaw: clampUnit(axis('q', 'e') + pad.yaw),
+    fire: isKeyDown(' ') || touchInput.fire || pad.fire,
+    turbo: isKeyDown('shift') || touchInput.turbo || pad.turbo,
+    brake: isKeyDown('x') || touchInput.brake || pad.brake,
   };
 }

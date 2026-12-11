@@ -8,6 +8,7 @@ import { hasHitGround, startCrash, updateCrash } from '../flight/crash';
 import { addCameraShake, snapChaseCamera, updateChaseCamera } from '../camera/chaseCamera';
 import { onKeyPress } from '../input/keyboard';
 import { readControls } from '../input/controls';
+import { onGamepadPress, pollGamepad } from '../input/gamepad';
 import { courseSeed, createRng } from '../game/random';
 import type { Target } from '../game/targets';
 import { TARGET_KINDS, damageTarget, spawnTargets, targets, updateTargets } from '../game/targets';
@@ -141,11 +142,18 @@ export default function GameLoop() {
     const pauseWhenHidden = () => {
       if (useGameStore.getState().phase === 'playing') togglePause();
     };
+    // Gamepad Start does both jobs: pause or resume in a run, start from a menu.
+    const startOrPause = () => {
+      if (useGameStore.getState().phase === 'playing') togglePause();
+      else startFromMenu();
+    };
     const unsubscribe = [
       onKeyPress('r', restart),
       onKeyPress('enter', startFromMenu),
       onKeyPress('escape', togglePause),
       onKeyPress('p', togglePause),
+      onGamepadPress('start', startOrPause),
+      onGamepadPress('back', restart),
     ];
     window.addEventListener('blur', pauseWhenHidden);
     return () => {
@@ -160,6 +168,8 @@ export default function GameLoop() {
       if (applyDevShot()) snapChaseCamera();
     }
     markDevShotFrame();
+    // Before the pause check, so Start can resume a paused run.
+    pollGamepad();
     const dt = Math.min(delta, MAX_FRAME_SECONDS);
     if (phase === 'paused') return;
     if (phase === 'playing') {
