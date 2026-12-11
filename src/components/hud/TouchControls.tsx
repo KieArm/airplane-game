@@ -4,7 +4,6 @@ import { Box, Typography } from '@mui/material';
 import useGameStore from '../../store/store';
 import { releaseTouch, touchInput } from '../../input/touch';
 import type { TouchInput } from '../../input/touch';
-import { recentreTilt } from '../../input/tilt';
 import { glassPanel } from './glass';
 
 /** Distance the stick's knob can travel from its centre, px. */
@@ -107,23 +106,20 @@ function HoldButton({ input, label, size, sx }: { input: ButtonKey; label: strin
 }
 
 /**
- * On-screen controls for phones and tablets, shown during a run: a stick (unless steering by tilt)
- * and hold-to-use fire, turbo and brake buttons. Taking a tilt reading as "level" whenever play
- * starts or resumes, so the phone can be held at any comfortable angle.
+ * On-screen controls for phones and tablets, shown during a run: a stick and hold-to-use fire,
+ * turbo and brake buttons.
  */
 export function TouchControls() {
   const playing = useGameStore((s) => s.phase === 'playing');
-  const tilt = useGameStore((s) => s.settings.steering === 'tilt');
 
   useEffect(() => {
-    if (playing && tilt) recentreTilt();
     if (!playing) releaseTouch();
-  }, [playing, tilt]);
+  }, [playing]);
 
   if (!playing) return null;
   return (
     <>
-      {!tilt && <Stick />}
+      <Stick />
       <HoldButton input='fire' label='FIRE' size={110} sx={{ right: 24, bottom: 24 }} />
       <HoldButton input='turbo' label='TURBO' size={72} sx={{ right: 150, bottom: 24 }} />
       <HoldButton input='brake' label='BRAKE' size={72} sx={{ right: 150, bottom: 108 }} />

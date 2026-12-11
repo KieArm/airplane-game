@@ -2,8 +2,6 @@ import { isTouchDevice } from '../input/device';
 
 // Player settings, saved to localStorage so they survive reloads.
 
-/** How a touch device steers: an on-screen stick, or tilting the phone. */
-export type Steering = 'stick' | 'tilt';
 /** Low: native resolution, no glow, a lighter island mesh and shadow map. For phones and tablets. */
 export type Quality = 'high' | 'low';
 
@@ -13,7 +11,6 @@ export interface Settings {
   /** Off: W / stick up pushes the nose down (flight-sim style). On: it pulls the nose up. */
   invertPitch: boolean;
   motionBlur: boolean;
-  steering: Steering;
   quality: Quality;
 }
 
@@ -24,16 +21,13 @@ export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   invertPitch: false,
   motionBlur: true,
-  // Tilt needs a permission tap, so it's opted into from Settings.
-  steering: 'stick',
   quality: isTouchDevice ? 'low' : 'high',
 };
 
 export function loadSettings(): Settings {
   try {
     const stored = JSON.parse(window.localStorage.getItem(SETTINGS_KEY) ?? '{}') as Partial<Settings>;
-    // Tilt permission doesn't survive a reload, so every visit starts on the stick.
-    return { ...DEFAULT_SETTINGS, ...stored, steering: 'stick' };
+    return { ...DEFAULT_SETTINGS, ...stored };
   } catch {
     return DEFAULT_SETTINGS;
   }
