@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { isKeyDown } from '../input/keyboard';
+import type { Controls } from '../input/controls';
 import { plane } from './planeState';
 import { easeOutQuad } from './easing';
 import { BOUNDARY_RADIUS } from '../world/worldConfig';
@@ -41,6 +41,8 @@ const CONTROL_RESPONSE = 8;
 const BANK_TURN_RATE = 0.7;
 /** How quickly the wings roll back towards level with no roll input, radians per second at 90 degrees of bank. */
 const AUTO_LEVEL_RATE = 0.6;
+/** Roll input (0..1) below which the wings level themselves: a resting thumb is never exactly centred. */
+const AUTO_LEVEL_INPUT = 0.1;
 /** How hard a stalled plane's nose drops, radians per second. */
 const STALL_NOSE_DROP = 1.2;
 /** How hard the boundary steers the plane back, radians per second. */
@@ -87,15 +89,15 @@ export function liftRatio(): number {
 }
 
 /** Returns true while the plane is outside the play area and being turned back. */
-export function updateFlight(dt: number): boolean {
+export function updateFlight(dt: number, controls: Controls): boolean {
   const lift = liftRatio();
   const authority = 0.35 + 0.65 * lift;
 
-  // Controls: keys set target rates; rates ease towards them.
-  const rollInput = (isKeyDown('d') ? 1 : 0) - (isKeyDown('a') ? 1 : 0);
+  // Controls set target rates; rates ease towards them.
+  const rollInput = controls.roll;
   const pitchDirection = useGameStore.getState().settings.invertPitch ? -1 : 1;
-  const pitchInput = ((isKeyDown('w') ? 1 : 0) - (isKeyDown('s') ? 1 : 0)) * pitchDirection;
-  const yawInput = (isKeyDown('q') ? 1 : 0) - (isKeyDown('e') ? 1 : 0);
+  const pitchInput = controls.pitch * pitchDirection;
+  const yawInput = controls.yaw;
   plane.rollRate = approach(plane.rollRate, rollInput * MAX_ROLL_RATE * authority, CONTROL_RESPONSE, dt);
   plane.pitchRate = approach(plane.pitchRate, pitchInput * MAX_PITCH_RATE * authority, CONTROL_RESPONSE, dt);
   plane.yawRate = approach(plane.yawRate, yawInput * MAX_YAW_RATE * authority, CONTROL_RESPONSE, dt);
@@ -108,7 +110,7 @@ export function updateFlight(dt: number): boolean {
   rotatePlane(WORLD_UP, -plane.left.y * BANK_TURN_RATE * lift * dt);
 
   // Auto-level: with no roll input, the wings drift back to level (only while the right way up).
-  if (rollInput === 0 && plane.up.y > 0) rotatePlane(plane.forward, -plane.left.y * AUTO_LEVEL_RATE * dt);
+  if (Math.abs(rollInput) < AUTO_LEVEL_INPUT && plane.up.y > 0) rotatePlane(plane.forward, -plane.left.y * AUTO_LEVEL_RATE * dt);
 
   // Stall: the nose falls towards the ground.
   if (lift < 1) turnNoseTowards(WORLD_DOWN, (1 - lift) * STALL_NOSE_DROP * dt, plane.left);
@@ -123,12 +125,12 @@ export function updateFlight(dt: number): boolean {
   plane.forward.normalize();
 
   // Throttle and turbo.
-  if (isKeyDown('shift')) {
+  if (controls.turbo) {
     plane.turbo = Math.min(plane.turbo + TURBO_CHARGE_RATE * dt, 1);
   } else {
     plane.turbo = approach(plane.turbo, 0, TURBO_DECAY_RATE, dt);
   }
-  const braking = isKeyDown('x');
+  const braking = controls.brake;
   const throttleSpeed = braking ? BRAKE_SPEED : CRUISE_SPEED;
   const targetSpeed = throttleSpeed + (TURBO_SPEED - throttleSpeed) * easeOutQuad(plane.turbo);
 

@@ -18,7 +18,19 @@ export function MenuScreen({ title, children, actions }: { title: string; childr
   };
   return (
     <Box
-      sx={{ ...glassPanel, position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 340, maxWidth: '90vw' }}
+      sx={{
+        ...glassPanel,
+        position: 'absolute',
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)',
+        width: 340,
+        maxWidth: '90vw',
+        // Phones in landscape are short: scroll rather than spill off the screen.
+        maxHeight: '92vh',
+        overflowY: 'auto',
+        touchAction: 'pan-y',
+      }}
       textAlign='center'
       p={3}
       display='flex'

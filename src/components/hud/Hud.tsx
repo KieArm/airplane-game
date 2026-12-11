@@ -8,6 +8,8 @@ import VolumeOffIcon from '@mui/icons-material/VolumeOff';
 import useGameStore from '../../store/store';
 import { ControlsHint } from './ControlsHint';
 import { RingMarker } from './RingMarker';
+import { TouchControls } from './TouchControls';
+import { isTouchDevice } from '../../input/device';
 import { glassPanel } from './glass';
 
 /** Seconds left at which the clock turns red. */
@@ -88,7 +90,8 @@ export const Hud = () => {
       <CornerButtons />
       {inRun && <FlightReadouts />}
       <RingMarker />
-      {phase !== 'playing' && <ControlsHint />}
+      {isTouchDevice && <TouchControls />}
+      {!isTouchDevice && phase !== 'playing' && <ControlsHint />}
       {outOfBounds && (
         <Box sx={{ position: 'absolute', top: '30%', left: '50%', transform: 'translate(-50%, -50%)' }}>
           <Typography sx={{ color: 'white', fontSize: '24px', textShadow: '0 0 8px rgba(0,0,0,0.6)' }}>Turn back!</Typography>

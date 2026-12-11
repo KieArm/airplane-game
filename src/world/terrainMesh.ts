@@ -17,6 +17,8 @@ export interface DetailedTerrain {
   /** Collision and baking use this, so they match the mesh exactly. */
   field: HeightField;
   geometry: BufferGeometry;
+  /** Half-resolution copy for low graphics quality (a quarter of the triangles). */
+  mediumDetailGeometry: BufferGeometry;
   /** Quarter-resolution copy for the far-away islands. */
   lowDetailGeometry: BufferGeometry;
 }
@@ -152,6 +154,7 @@ export function buildDetailedTerrain(source: HeightField): DetailedTerrain {
   return {
     field,
     geometry: gridGeometry(detailed, RESOLUTION, 1, field),
+    mediumDetailGeometry: gridGeometry(detailed, RESOLUTION, 2, field),
     lowDetailGeometry: gridGeometry(detailed, RESOLUTION, 4, field),
   };
 }

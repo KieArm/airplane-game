@@ -6,10 +6,13 @@ import { MenuScreen } from './MenuScreen';
 import { SettingsPanel } from './SettingsPanel';
 import { AboutPanel } from './AboutPanel';
 import { Keycap } from './Keycap';
+import { isTouchDevice } from '../../input/device';
 
 type SubScreen = 'main' | 'settings' | 'about';
 
+/** A keyboard shortcut for the screen's main button. Not shown on touch devices. */
 function KeyHint({ keys }: { keys: string }) {
+  if (isTouchDevice) return null;
   return (
     <Typography variant='caption' sx={{ opacity: 0.8 }}>
       Keyboard: <Keycap label={keys} wide={keys.length > 1} />

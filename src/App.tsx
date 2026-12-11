@@ -18,8 +18,11 @@ import DebrisChunks from './components/DebrisChunks';
 import GameAudio from './components/GameAudio';
 import { MotionBlur } from './components/MotionBlur';
 import WorldReady from './components/WorldReady';
+import useGameStore from './store/store';
 
 export default function App() {
+  // Low quality skips post-processing: on a phone, the full-screen passes cost more than the glow is worth.
+  const postProcessing = useGameStore((s) => s.settings.quality === 'high');
   return (
     <>
       <WorldSky />
@@ -41,12 +44,14 @@ export default function App() {
       <HitSparks />
       <DebrisChunks />
       <GameAudio />
-      <WorldReady />
+      <WorldReady postProcessing={postProcessing} />
 
-      <EffectComposer>
-        <Bloom luminanceThreshold={1} luminanceSmoothing={0.2} intensity={0.8} mipmapBlur />
-        <MotionBlur />
-      </EffectComposer>
+      {postProcessing && (
+        <EffectComposer>
+          <Bloom luminanceThreshold={1} luminanceSmoothing={0.2} intensity={0.8} mipmapBlur />
+          <MotionBlur />
+        </EffectComposer>
+      )}
     </>
   );
 }

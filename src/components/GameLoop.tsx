@@ -6,7 +6,8 @@ import { CRUISE_SPEED, updateFlight } from '../flight/flightModel';
 import { plane, resetPlane } from '../flight/planeState';
 import { hasHitGround, startCrash, updateCrash } from '../flight/crash';
 import { addCameraShake, snapChaseCamera, updateChaseCamera } from '../camera/chaseCamera';
-import { isKeyDown, onKeyPress } from '../input/keyboard';
+import { onKeyPress } from '../input/keyboard';
+import { readControls } from '../input/controls';
 import { courseSeed, createRng } from '../game/random';
 import type { Target } from '../game/targets';
 import { TARGET_KINDS, damageTarget, spawnTargets, targets, updateTargets } from '../game/targets';
@@ -50,10 +51,11 @@ function crashPlane(): void {
 
 /** Everything that happens while a run is in progress, in a fixed order. */
 function updatePlaying(dt: number): void {
-  const outOfBounds = updateFlight(dt);
+  const controls = readControls();
+  const outOfBounds = updateFlight(dt, controls);
   publish({ airspeed: Math.round((plane.airspeed * 3.6) / 5) * 5, outOfBounds });
 
-  const firedFrom = updateGun(dt, isKeyDown(' '));
+  const firedFrom = updateGun(dt, controls.fire);
   if (firedFrom >= 0) {
     flashMuzzle(firedFrom);
     playSfx('shot');
