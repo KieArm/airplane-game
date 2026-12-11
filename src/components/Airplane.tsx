@@ -4,8 +4,10 @@ import { useGLTF, useAnimations } from '@react-three/drei';
 import { Matrix4 } from 'three';
 import type { Group, Material, Mesh, PerspectiveCamera } from 'three';
 import type { GLTF } from 'three-stdlib';
-import { updateFlight } from '../flight/flightModel';
-import { BASE_SPEED, plane, resetPlane } from '../flight/planeState';
+import { CRUISE_SPEED, updateFlight } from '../flight/flightModel';
+import { plane, resetPlane } from '../flight/planeState';
+import { hasHitGround, startCrash, updateCrash } from '../flight/crash';
+import { PLANE_MODEL_SCALE } from '../world/worldConfig';
 import { snapChaseCamera, updateChaseCamera } from '../camera/chaseCamera';
 import useGameStore from '../store/store';
 
@@ -34,46 +36,63 @@ const MAX_FRAME_SECONDS = 0.1;
 
 const planeMatrix = new Matrix4();
 
+function publishHud(outOfBounds: boolean): void {
+  const store = useGameStore.getState();
+  const airspeed = Math.round((plane.airspeed * 3.6) / 5) * 5;
+  if (airspeed !== store.airspeed) store.setAirspeed(airspeed);
+  if (outOfBounds !== store.outOfBounds) store.setOutOfBounds(outOfBounds);
+}
+
 export default function Airplane() {
-  const gameRunning = useGameStore((s) => s.gameRunning);
+  const phase = useGameStore((s) => s.phase);
   const group = useRef<Group>(null);
   const { nodes, materials, animations } = useGLTF('./models/p-51/scene.glb') as PlaneGLTF;
   const { actions } = useAnimations(animations, group);
 
   useEffect(() => {
     const propeller = actions[PROPELLER_ACTION];
-    if (gameRunning) {
+    if (phase === 'playing') {
+      resetPlane(CRUISE_SPEED);
+      snapChaseCamera();
       propeller?.play();
+    } else if (phase === 'menu') {
+      resetPlane(0);
+      snapChaseCamera();
+      propeller?.stop();
     } else {
       propeller?.stop();
-      resetPlane();
-      snapChaseCamera();
     }
-  }, [actions, gameRunning]);
+  }, [actions, phase]);
 
   useFrame(({ camera }, delta) => {
     if (!group.current) return;
-    const frames = Math.min(delta, MAX_FRAME_SECONDS) * 60;
+    const dt = Math.min(delta, MAX_FRAME_SECONDS);
 
-    if (gameRunning) {
-      updateFlight(frames);
-      const airspeed = Math.round((plane.currentSpeed / BASE_SPEED) * 100);
-      if (airspeed !== useGameStore.getState().airspeed) useGameStore.getState().setAirspeed(airspeed);
+    if (phase === 'playing') {
+      const outOfBounds = updateFlight(dt);
+      publishHud(outOfBounds);
+      if (hasHitGround()) {
+        startCrash();
+        publishHud(false);
+        useGameStore.getState().setPhase('crashed');
+      }
+    } else if (phase === 'crashed') {
+      updateCrash(dt);
     }
 
     planeMatrix
-      .makeBasis(plane.right, plane.up, plane.forward)
+      .makeBasis(plane.left, plane.up, plane.forward)
       .setPosition(plane.position.x, plane.position.y, plane.position.z);
     group.current.matrixAutoUpdate = false;
     group.current.matrix.copy(planeMatrix);
     group.current.matrixWorldNeedsUpdate = true;
 
-    updateChaseCamera(camera as PerspectiveCamera, frames);
+    updateChaseCamera(camera as PerspectiveCamera, dt);
   });
 
   return (
     <group ref={group}>
-      <group dispose={null} scale={0.0001}>
+      <group dispose={null} scale={PLANE_MODEL_SCALE}>
         <group name='RootNode'>
           <group name='propeler' position={[0, 0.093, 377.462]} rotation={[-Math.PI / 2, 0, 0]} scale={100}>
             <mesh name='propeler_BLADES_0' geometry={nodes.propeler_BLADES_0.geometry} material={materials.BLADES} />

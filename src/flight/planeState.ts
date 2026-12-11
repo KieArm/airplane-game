@@ -4,51 +4,52 @@ export interface PlaneState {
   position: Vector3;
   /** Position at the start of the last update, for swept hit tests. */
   previousPosition: Vector3;
-  /** Local axes in world space: right, up, forward (the plane flies along +forward). */
-  right: Vector3;
+  /**
+   * Local axes in world space. The model's +X is its left wing (the camera looks at it from
+   * behind), +Y is up and +Z is the nose.
+   */
+  left: Vector3;
   up: Vector3;
   forward: Vector3;
-  /** Angular velocities in radians per 60 fps frame. */
-  rollVelocity: number;
-  pitchVelocity: number;
-  yawVelocity: number;
+  /** Angular velocities in radians per second, about the plane's own axes. */
+  rollRate: number;
+  pitchRate: number;
+  yawRate: number;
+  /** Airspeed along `forward`, metres per second. */
+  airspeed: number;
+  /** Extra downward speed when lift can't hold the plane up, metres per second. */
+  sinkRate: number;
   /** Turbo charge, 0..1. */
   turbo: number;
-  /** Cruise speed in world units per 60 fps frame, excluding turbo. */
-  cruiseSpeed: number;
-  /** Total speed last update, world units per 60 fps frame. */
-  currentSpeed: number;
 }
 
-export const START_POSITION = new Vector3(0, 0, -4.5);
-export const BASE_SPEED = 0.001;
+export const START_POSITION = new Vector3(0, 300, -1900);
+export const START_FORWARD = new Vector3(0, 0, 1);
 
-// The single plane in the game. Mutated every frame by the flight model, read by the camera,
-// targets, HUD and effects. Deliberately kept outside React so frames don't cause re-renders.
 export const plane: PlaneState = {
   position: START_POSITION.clone(),
   previousPosition: START_POSITION.clone(),
-  right: new Vector3(1, 0, 0),
+  left: new Vector3(1, 0, 0),
   up: new Vector3(0, 1, 0),
-  forward: new Vector3(0, 0, 1),
-  rollVelocity: 0,
-  pitchVelocity: 0,
-  yawVelocity: 0,
+  forward: START_FORWARD.clone(),
+  rollRate: 0,
+  pitchRate: 0,
+  yawRate: 0,
+  airspeed: 0,
+  sinkRate: 0,
   turbo: 0,
-  cruiseSpeed: BASE_SPEED,
-  currentSpeed: 0,
 };
 
-export function resetPlane(): void {
+export function resetPlane(airspeed: number): void {
   plane.position.copy(START_POSITION);
   plane.previousPosition.copy(START_POSITION);
-  plane.right.set(1, 0, 0);
+  plane.left.set(1, 0, 0);
   plane.up.set(0, 1, 0);
-  plane.forward.set(0, 0, 1);
-  plane.rollVelocity = 0;
-  plane.pitchVelocity = 0;
-  plane.yawVelocity = 0;
+  plane.forward.copy(START_FORWARD);
+  plane.rollRate = 0;
+  plane.pitchRate = 0;
+  plane.yawRate = 0;
+  plane.airspeed = airspeed;
+  plane.sinkRate = 0;
   plane.turbo = 0;
-  plane.cruiseSpeed = BASE_SPEED;
-  plane.currentSpeed = 0;
 }

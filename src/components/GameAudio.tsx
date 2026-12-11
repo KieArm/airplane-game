@@ -25,7 +25,7 @@ function setPlaying(track: Audio, shouldPlay: boolean): void {
 // The camera always sits right behind the plane, so the engine doesn't need positional audio:
 // both tracks are plain non-positional sounds on a single listener. Renders nothing.
 export default function GameAudio() {
-  const gameRunning = useGameStore((s) => s.gameRunning);
+  const gameRunning = useGameStore((s) => s.phase === 'playing');
   const music = useGameStore((s) => s.music);
   const sound = useGameStore((s) => s.sound);
 

@@ -13,7 +13,7 @@ export default function App() {
     <>
       <SphereEnv />
       <Environment background={false} files={'./textures/puresky2k.hdr'} />
-      <PerspectiveCamera makeDefault position={[0, 10, 10]} />
+      <PerspectiveCamera makeDefault near={0.5} far={20000} />
 
       <IcyTerrain />
       <Airplane />

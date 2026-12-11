@@ -10,7 +10,8 @@ import useGameStore from '../store/store';
 export const Hud = () => {
   const targetsRemaining = useGameStore((s) => s.targetsRemaining);
   const airspeed = useGameStore((s) => s.airspeed);
-  const gameRunning = useGameStore((s) => s.gameRunning);
+  const outOfBounds = useGameStore((s) => s.outOfBounds && s.phase === 'playing');
+  const gameRunning = useGameStore((s) => s.phase === 'playing');
   const music = useGameStore((s) => s.music);
   const setMusic = useGameStore((s) => s.setMusic);
   const sound = useGameStore((s) => s.sound);
@@ -170,7 +171,7 @@ export const Hud = () => {
           >
             <Box display='flex' flexDirection='column'>
               <Typography sx={{ color: 'white' }} variant='overline'>
-                SPEED
+                KM/H
               </Typography>
               <Box display='flex' alignSelf='center'>
                 <Typography sx={{ fontSize: '20px', color: 'white' }}>{gameRunning ? airspeed : 0}</Typography>
@@ -179,6 +180,13 @@ export const Hud = () => {
           </Box>
         </Box>
       </Box>
+      {outOfBounds && (
+        <Box sx={{ position: 'absolute', top: '30%', left: '50%', transform: 'translate(-50%, -50%)' }}>
+          <Typography sx={{ color: 'white', fontSize: '24px', textShadow: '0 0 8px rgba(0,0,0,0.6)' }}>
+            Turn back!
+          </Typography>
+        </Box>
+      )}
     </>
   );
 };

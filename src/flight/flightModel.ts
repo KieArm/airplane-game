@@ -1,68 +1,140 @@
+import { Vector3 } from 'three';
 import { isKeyDown } from '../input/keyboard';
-import { BASE_SPEED, plane, resetPlane } from './planeState';
+import { plane } from './planeState';
 import { easeOutQuad } from './easing';
+import { BOUNDARY_RADIUS } from '../world/worldConfig';
 
-// Constants are tuned per 60 fps frame (the original feel). `frames` scales them to the real
-// frame time, so the plane flies the same at 30, 60 or 144 fps.
-const MAX_ANGULAR_VELOCITY = 0.01;
-const ANGULAR_DAMPING = 0.75;
-const ROLL_ACCELERATION = 0.005;
-const PITCH_ACCELERATION = 0.0015;
-const YAW_ACCELERATION = 0.0015;
+// Arcade flight: no rigid-body physics, just a few rules that give the plane weight.
+// - Airspeed chases a throttle target (cruise, brake or turbo), and gravity along the nose
+//   means diving gains speed and climbing bleeds it.
+// - Lift grows with airspeed squared. Below stall speed the plane sinks, the nose drops and
+//   the controls go soft.
+// - Banking turns the plane (bank-to-turn), so roll + pull is how you turn, like a real plane.
+// All rates are per second, so the feel is the same at any frame rate.
 
-const BRAKE_SPEED = BASE_SPEED * 0.5;
-const SPEED_RESPONSE = 0.1;
-/** Extra speed at full turbo, on top of cruise speed. */
-const TURBO_EXTRA_SPEED = BASE_SPEED * 2;
-const TURBO_CHARGE_PER_FRAME = 0.02;
-const TURBO_DECAY = 0.9;
+export const CRUISE_SPEED = 70;
+const BRAKE_SPEED = 40;
+const TURBO_SPEED = 150;
+const STALL_SPEED = 38;
+const GRAVITY = 9.81;
+/** How quickly airspeed closes on the throttle target (per second). */
+const THRUST_RESPONSE = 0.35;
+/** Engine acceleration caps, m/s². Cruise thrust is below g, so a vertical climb bleeds speed and ends in a stall (turbo can hold one). */
+const MAX_THRUST_ACCELERATION = 5;
+const MAX_TURBO_THRUST_ACCELERATION = 16;
+const MAX_DRAG_DECELERATION = 15;
+/** Fastest sink rate with no lift at all. */
+const MAX_SINK_RATE = 30;
 
-function clampMagnitude(value: number, max: number): number {
-  return Math.abs(value) > max ? Math.sign(value) * max : value;
+const MAX_ROLL_RATE = 1.6;
+const MAX_PITCH_RATE = 0.8;
+const MAX_YAW_RATE = 0.35;
+/** How quickly control rates follow the keys (per second). */
+const CONTROL_RESPONSE = 8;
+/** Turn rate from bank-to-turn at 90 degrees of bank, radians per second. */
+const BANK_TURN_RATE = 0.7;
+/** How quickly the wings roll back towards level with no roll input, radians per second at 90 degrees of bank. */
+const AUTO_LEVEL_RATE = 0.6;
+/** How hard a stalled plane's nose drops, radians per second. */
+const STALL_NOSE_DROP = 1.2;
+/** How hard the boundary steers the plane back, radians per second. */
+const BOUNDARY_TURN_RATE = 0.6;
+
+const TURBO_CHARGE_RATE = 1.2;
+const TURBO_DECAY_RATE = 3;
+
+const WORLD_UP = new Vector3(0, 1, 0);
+const WORLD_DOWN = new Vector3(0, -1, 0);
+const axis = new Vector3();
+const toCentre = new Vector3();
+
+function approach(current: number, target: number, response: number, dt: number): number {
+  return current + (target - current) * (1 - Math.exp(-response * dt));
 }
 
-export function updateFlight(frames: number): void {
-  if (isKeyDown('r')) {
-    resetPlane();
+function rotatePlane(around: Vector3, angle: number): void {
+  if (angle === 0) return;
+  plane.left.applyAxisAngle(around, angle);
+  plane.up.applyAxisAngle(around, angle);
+  plane.forward.applyAxisAngle(around, angle);
+}
+
+/**
+ * Rotates the nose towards `direction` (world space) by up to `angle` radians. When the nose points
+ * straight away from `direction` there is no unique turn axis, so it turns about `fallbackAxis`.
+ */
+function turnNoseTowards(direction: Vector3, angle: number, fallbackAxis: Vector3): void {
+  axis.crossVectors(plane.forward, direction);
+  const sin = axis.length();
+  const cos = plane.forward.dot(direction);
+  if (sin < 1e-3) {
+    if (cos > 0) return;
+    rotatePlane(fallbackAxis, angle);
+    return;
   }
+  rotatePlane(axis.divideScalar(sin), Math.min(angle, Math.atan2(sin, cos)));
+}
 
-  const damping = Math.pow(ANGULAR_DAMPING, frames);
-  plane.rollVelocity = clampMagnitude(plane.rollVelocity * damping, MAX_ANGULAR_VELOCITY);
-  plane.pitchVelocity = clampMagnitude(plane.pitchVelocity * damping, MAX_ANGULAR_VELOCITY);
-  plane.yawVelocity = clampMagnitude(plane.yawVelocity * damping, MAX_ANGULAR_VELOCITY);
+/** 0 when stalled, 1 at or above stall speed: lift is proportional to airspeed squared. */
+export function liftRatio(): number {
+  return Math.min(1, (plane.airspeed / STALL_SPEED) ** 2);
+}
 
-  if (isKeyDown('a')) plane.rollVelocity -= ROLL_ACCELERATION * frames;
-  if (isKeyDown('d')) plane.rollVelocity += ROLL_ACCELERATION * frames;
-  if (isKeyDown('s')) plane.pitchVelocity -= PITCH_ACCELERATION * frames;
-  if (isKeyDown('w')) plane.pitchVelocity += PITCH_ACCELERATION * frames;
-  if (isKeyDown('q')) plane.yawVelocity += YAW_ACCELERATION * frames;
-  if (isKeyDown('e')) plane.yawVelocity -= YAW_ACCELERATION * frames;
+/** Returns true while the plane is outside the play area and being turned back. */
+export function updateFlight(dt: number): boolean {
+  const lift = liftRatio();
+  const authority = 0.35 + 0.65 * lift;
 
-  const { right, up, forward } = plane;
-  right.applyAxisAngle(forward, plane.rollVelocity * frames);
-  up.applyAxisAngle(forward, plane.rollVelocity * frames);
+  // Controls: keys set target rates; rates ease towards them.
+  const rollInput = (isKeyDown('d') ? 1 : 0) - (isKeyDown('a') ? 1 : 0);
+  const pitchInput = (isKeyDown('w') ? 1 : 0) - (isKeyDown('s') ? 1 : 0);
+  const yawInput = (isKeyDown('q') ? 1 : 0) - (isKeyDown('e') ? 1 : 0);
+  plane.rollRate = approach(plane.rollRate, rollInput * MAX_ROLL_RATE * authority, CONTROL_RESPONSE, dt);
+  plane.pitchRate = approach(plane.pitchRate, pitchInput * MAX_PITCH_RATE * authority, CONTROL_RESPONSE, dt);
+  plane.yawRate = approach(plane.yawRate, yawInput * MAX_YAW_RATE * authority, CONTROL_RESPONSE, dt);
 
-  right.applyAxisAngle(up, plane.yawVelocity * frames);
-  forward.applyAxisAngle(up, plane.yawVelocity * frames);
+  rotatePlane(plane.forward, plane.rollRate * dt);
+  rotatePlane(plane.up, plane.yawRate * dt);
+  rotatePlane(plane.left, plane.pitchRate * dt);
 
-  up.applyAxisAngle(right, plane.pitchVelocity * frames);
-  forward.applyAxisAngle(right, plane.pitchVelocity * frames);
+  // Bank-to-turn: with the left wing raised (banked right) the plane turns right, and vice versa.
+  rotatePlane(WORLD_UP, -plane.left.y * BANK_TURN_RATE * lift * dt);
 
-  right.normalize();
-  up.normalize();
-  forward.normalize();
+  // Auto-level: with no roll input, the wings drift back to level (only while the right way up).
+  if (rollInput === 0 && plane.up.y > 0) rotatePlane(plane.forward, -plane.left.y * AUTO_LEVEL_RATE * dt);
 
-  const targetCruise = isKeyDown(' ') ? BRAKE_SPEED : BASE_SPEED;
-  plane.cruiseSpeed += (targetCruise - plane.cruiseSpeed) * (1 - Math.pow(1 - SPEED_RESPONSE, frames));
+  // Stall: the nose falls towards the ground.
+  if (lift < 1) turnNoseTowards(WORLD_DOWN, (1 - lift) * STALL_NOSE_DROP * dt, plane.left);
 
+  // Boundary: steer back towards the island.
+  toCentre.set(-plane.position.x, 0, -plane.position.z);
+  const outOfBounds = toCentre.length() > BOUNDARY_RADIUS;
+  if (outOfBounds) turnNoseTowards(toCentre.normalize(), BOUNDARY_TURN_RATE * dt, WORLD_UP);
+
+  plane.left.normalize();
+  plane.up.normalize();
+  plane.forward.normalize();
+
+  // Throttle and turbo.
   if (isKeyDown('shift')) {
-    plane.turbo = Math.min(plane.turbo + TURBO_CHARGE_PER_FRAME * frames, 1);
+    plane.turbo = Math.min(plane.turbo + TURBO_CHARGE_RATE * dt, 1);
   } else {
-    plane.turbo *= Math.pow(TURBO_DECAY, frames);
+    plane.turbo = approach(plane.turbo, 0, TURBO_DECAY_RATE, dt);
   }
+  const throttleSpeed = isKeyDown(' ') ? BRAKE_SPEED : CRUISE_SPEED;
+  const targetSpeed = throttleSpeed + (TURBO_SPEED - throttleSpeed) * easeOutQuad(plane.turbo);
 
-  plane.currentSpeed = plane.cruiseSpeed + easeOutQuad(plane.turbo) * TURBO_EXTRA_SPEED;
+  // Airspeed: thrust/drag pull it towards the target; gravity along the nose adds or removes speed.
+  const maxThrust = MAX_THRUST_ACCELERATION + (MAX_TURBO_THRUST_ACCELERATION - MAX_THRUST_ACCELERATION) * plane.turbo;
+  const thrust = Math.min(Math.max((targetSpeed - plane.airspeed) * THRUST_RESPONSE, -MAX_DRAG_DECELERATION), maxThrust);
+  plane.airspeed += thrust * dt;
+  plane.airspeed = Math.max(0, plane.airspeed - GRAVITY * plane.forward.y * dt);
+
+  plane.sinkRate = approach(plane.sinkRate, (1 - lift) * MAX_SINK_RATE, 2, dt);
 
   plane.previousPosition.copy(plane.position);
-  plane.position.addScaledVector(forward, plane.currentSpeed * frames);
+  plane.position.addScaledVector(plane.forward, plane.airspeed * dt);
+  plane.position.y -= plane.sinkRate * dt;
+
+  return outOfBounds;
 }
