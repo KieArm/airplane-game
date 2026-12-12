@@ -3,6 +3,7 @@ import { Box, Typography } from '@mui/material';
 import useGameStore from '../../store/store';
 import { ComboMeter } from './ComboMeter';
 import { HUD_RED, hudDigits, hudLabel, hudPanel } from './hudStyle';
+import { useUiScale } from './useUiScale';
 
 /** Seconds left at which the clock turns red and pulses. */
 const LOW_TIME = 10;
@@ -54,8 +55,9 @@ function TimeBadge() {
 /** Score on the left, the clock in a big badge in the middle, combo on the right. */
 export function ScoreBoard() {
   const score = useGameStore((s) => s.score);
+  const { hud } = useUiScale();
   return (
-    <Box sx={{ position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', pointerEvents: 'none' }}>
+    <Box sx={{ position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', pointerEvents: 'none', zoom: hud }}>
       <SlantedPanel lean='left'>
         <Typography sx={hudLabel}>Score</Typography>
         <Typography sx={{ ...hudDigits, fontSize: 28 }}>{score.toLocaleString()}</Typography>

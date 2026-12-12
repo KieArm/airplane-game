@@ -14,6 +14,7 @@ import { ScoreBoard } from './ScoreBoard';
 import { Speedometer } from './Speedometer';
 import { isTouchDevice } from '../../input/device';
 import { hudPanel } from './hudStyle';
+import { useUiScale } from './useUiScale';
 
 /**
  * FPS, pause and quick sound toggles, top right. Buttons blur after a click so they can't steal
@@ -24,6 +25,7 @@ function CornerButtons() {
   const music = useGameStore((s) => s.settings.music);
   const sound = useGameStore((s) => s.settings.sound);
   const showFps = useGameStore((s) => s.settings.showFps);
+  const { hud } = useUiScale();
   const updateSettings = useGameStore((s) => s.updateSettings);
   const togglePause = useGameStore((s) => s.togglePause);
 
@@ -34,7 +36,7 @@ function CornerButtons() {
   const iconStyle = { color: 'white' };
 
   return (
-    <Box sx={{ ...hudPanel, position: 'absolute', top: 12, right: 12, display: 'flex', alignItems: 'center', gap: 0.25, px: 0.5 }}>
+    <Box sx={{ ...hudPanel, position: 'absolute', top: 12, right: 12, display: 'flex', alignItems: 'center', gap: 0.25, px: 0.5, zoom: hud }}>
       {showFps && (
         <>
           <FpsCounter />
@@ -62,21 +64,22 @@ export const Hud = () => {
   const inRun = phase === 'playing' || phase === 'paused';
   const controlsInFlight = useGameStore((s) => s.settings.controlsInFlight);
   const showControls = !isTouchDevice && (phase !== 'playing' || controlsInFlight);
+  const { hud } = useUiScale();
   return (
     <>
       <CornerButtons />
       {inRun && <ScoreBoard />}
       {phase === 'playing' && (
         // Phones keep the bottom corners for the stick and buttons, so the dial goes top left there.
-        <Box sx={isTouchDevice ? { position: 'absolute', top: 12, left: 12 } : { position: 'absolute', bottom: 16, left: '50%', transform: 'translateX(-50%)' }}>
-          <Speedometer compact={isTouchDevice} />
+        <Box sx={{ zoom: hud, ...(isTouchDevice ? { position: 'absolute', top: 12, left: 12 } : { position: 'absolute', bottom: 16, left: '50%', transform: 'translateX(-50%)' }) }}>
+          <Speedometer />
         </Box>
       )}
       <RingMarker />
       {isTouchDevice && <TouchControls />}
       {showControls && <ControlsHint />}
       {outOfBounds && (
-        <Box sx={{ position: 'absolute', top: '30%', left: '50%', transform: 'translate(-50%, -50%)' }}>
+        <Box sx={{ position: 'absolute', top: '30%', left: '50%', transform: 'translate(-50%, -50%)', zoom: hud }}>
           <Typography sx={{ color: 'white', fontSize: '24px', textShadow: '0 0 8px rgba(0,0,0,0.6)' }}>Turn back!</Typography>
         </Box>
       )}

@@ -35,7 +35,7 @@ function arcPath(fromKmh: number, toKmh: number, radius: number): string {
 
 const TICKS = Array.from({ length: MAX_KMH / TICK_STEP + 1 }, (_, i) => i * TICK_STEP);
 
-export function Speedometer({ compact = false }: { compact?: boolean }) {
+export function Speedometer() {
   const fill = useRef<SVGPathElement>(null);
   const needle = useRef<SVGLineElement>(null);
   const digits = useRef<SVGTextElement>(null);
@@ -58,10 +58,9 @@ export function Speedometer({ compact = false }: { compact?: boolean }) {
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  const size = compact ? SIZE * 0.72 : SIZE;
   return (
-    <Box sx={{ ...hudPanel, width: size, height: size, borderRadius: '50%', pointerEvents: 'none' }}>
-      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} width={size} height={size}>
+    <Box sx={{ ...hudPanel, width: SIZE, height: SIZE, borderRadius: '50%', pointerEvents: 'none' }}>
+      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} width={SIZE} height={SIZE}>
         <path d={arcPath(0, MAX_KMH, RADIUS)} stroke='rgba(255, 255, 255, 0.15)' strokeWidth={8} fill='none' />
         <path d={arcPath(0, STALL_SPEED * KMH_PER_MS, RADIUS)} stroke={HUD_RED} strokeOpacity={0.7} strokeWidth={8} fill='none' />
         <path ref={fill} stroke={HUD_CYAN} strokeWidth={8} fill='none' strokeLinecap='round' style={{ filter: 'drop-shadow(0 0 3px currentColor)' }} />

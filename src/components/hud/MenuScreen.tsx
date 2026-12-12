@@ -2,6 +2,7 @@ import type { MouseEvent, ReactNode } from 'react';
 import { Box, Button, Typography } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material';
 import { HUD_CYAN, hudDigits, hudPanel } from './hudStyle';
+import { useUiScale } from './useUiScale';
 
 export interface MenuAction {
   label: string;
@@ -41,6 +42,7 @@ const secondaryButton: SxProps<Theme> = {
 /** A centred HUD-style panel with a title, any content, and a column of buttons. */
 export function MenuScreen({ title, children, actions }: { title: string; children?: ReactNode; actions: MenuAction[] }) {
   // Blur after clicking, so Space (fire) can't press the button again later.
+  const { menu } = useUiScale();
   const handle = (action: () => void) => (e: MouseEvent<HTMLButtonElement>) => {
     action();
     e.currentTarget.blur();
@@ -58,8 +60,10 @@ export function MenuScreen({ title, children, actions }: { title: string; childr
         transform: 'translate(-50%, -50%)',
         width: 340,
         maxWidth: '90vw',
-        // Phones in landscape are short: scroll rather than spill off the screen.
-        maxHeight: '92dvh',
+        zoom: menu,
+        // Phones in landscape are short: scroll rather than spill off the screen. Zoom scales this
+        // height too, so it's divided back out.
+        maxHeight: `calc(92dvh / ${menu})`,
         overflowY: 'auto',
         touchAction: 'pan-y',
         textAlign: 'center',

@@ -5,11 +5,17 @@ import useGameStore from '../../store/store';
 import { releaseTouch, touchInput } from '../../input/touch';
 import type { TouchInput } from '../../input/touch';
 import { HUD_CYAN, hudDigits, hudPanel } from './hudStyle';
+import { useUiScale } from './useUiScale';
 
-/** Distance the stick's knob can travel from its centre, px. */
+// Sizes and gaps in px at full size; they're multiplied by the touch scale (useUiScale), so the
+// stick and buttons shrink on short screens but stay big enough for a thumb.
+/** Distance the stick's knob can travel from its centre. */
 const STICK_RANGE = 56;
 const STICK_SIZE = 150;
 const KNOB_SIZE = 64;
+const EDGE_GAP = 24;
+const FIRE_SIZE = 110;
+const SMALL_BUTTON_SIZE = 72;
 
 type ButtonKey = keyof Pick<TouchInput, 'fire' | 'turbo' | 'brake'>;
 
@@ -20,8 +26,11 @@ function capture(e: PointerEvent<HTMLElement>): void {
 }
 
 /** A thumb stick: x steers (roll), up pushes the nose down (like a real stick). */
-function Stick() {
+function Stick({ scale }: { scale: number }) {
   const base = useRef<HTMLDivElement>(null);
+  const range = STICK_RANGE * scale;
+  const size = STICK_SIZE * scale;
+  const knobSize = KNOB_SIZE * scale;
   const [knob, setKnob] = useState({ x: 0, y: 0 });
 
   const move = (e: PointerEvent<HTMLDivElement>) => {
@@ -30,13 +39,13 @@ function Stick() {
     let x = e.clientX - (rect.left + rect.width / 2);
     let y = e.clientY - (rect.top + rect.height / 2);
     const length = Math.hypot(x, y);
-    if (length > STICK_RANGE) {
-      x *= STICK_RANGE / length;
-      y *= STICK_RANGE / length;
+    if (length > range) {
+      x *= range / length;
+      y *= range / length;
     }
     setKnob({ x, y });
-    touchInput.stickX = x / STICK_RANGE;
-    touchInput.stickY = -y / STICK_RANGE;
+    touchInput.stickX = x / range;
+    touchInput.stickY = -y / range;
   };
   const release = () => {
     setKnob({ x: 0, y: 0 });
@@ -54,15 +63,15 @@ function Stick() {
       onPointerMove={move}
       onPointerUp={release}
       onPointerCancel={release}
-      sx={{ ...hudPanel, position: 'absolute', left: 24, bottom: 24, width: STICK_SIZE, height: STICK_SIZE, borderRadius: '50%', touchAction: 'none' }}
+      sx={{ ...hudPanel, position: 'absolute', left: EDGE_GAP * scale, bottom: EDGE_GAP * scale, width: size, height: size, borderRadius: '50%', touchAction: 'none' }}
     >
       <Box
         sx={{
           position: 'absolute',
-          left: (STICK_SIZE - KNOB_SIZE) / 2 + knob.x,
-          top: (STICK_SIZE - KNOB_SIZE) / 2 + knob.y,
-          width: KNOB_SIZE,
-          height: KNOB_SIZE,
+          left: (size - knobSize) / 2 + knob.x,
+          top: (size - knobSize) / 2 + knob.y,
+          width: knobSize,
+          height: knobSize,
           borderRadius: '50%',
           backgroundColor: 'rgba(56, 232, 255, 0.45)',
           border: `2px solid ${HUD_CYAN}`,
@@ -104,7 +113,7 @@ function HoldButton({ input, label, size, sx }: { input: ButtonKey; label: strin
         ...sx,
       }}
     >
-      <Typography sx={{ ...hudDigits, fontSize: size > 80 ? 20 : 14, pointerEvents: 'none' }}>{label}</Typography>
+      <Typography sx={{ ...hudDigits, fontSize: size * 0.185, pointerEvents: 'none' }}>{label}</Typography>
     </Box>
   );
 }
@@ -115,6 +124,10 @@ function HoldButton({ input, label, size, sx }: { input: ButtonKey; label: strin
  */
 export function TouchControls() {
   const playing = useGameStore((s) => s.phase === 'playing');
+  const { touch } = useUiScale();
+  const gap = EDGE_GAP * touch;
+  const fire = FIRE_SIZE * touch;
+  const small = SMALL_BUTTON_SIZE * touch;
 
   useEffect(() => {
     if (!playing) releaseTouch();
@@ -123,10 +136,10 @@ export function TouchControls() {
   if (!playing) return null;
   return (
     <>
-      <Stick />
-      <HoldButton input='fire' label='FIRE' size={110} sx={{ right: 24, bottom: 24 }} />
-      <HoldButton input='turbo' label='TURBO' size={72} sx={{ right: 150, bottom: 24 }} />
-      <HoldButton input='brake' label='BRAKE' size={72} sx={{ right: 150, bottom: 108 }} />
+      <Stick scale={touch} />
+      <HoldButton input='fire' label='FIRE' size={fire} sx={{ right: gap, bottom: gap }} />
+      <HoldButton input='turbo' label='TURBO' size={small} sx={{ right: gap * 1.7 + fire, bottom: gap }} />
+      <HoldButton input='brake' label='BRAKE' size={small} sx={{ right: gap * 1.7 + fire, bottom: gap * 1.5 + small }} />
     </>
   );
 }

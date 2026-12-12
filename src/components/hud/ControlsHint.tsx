@@ -5,6 +5,7 @@ import { connectedPadFamily } from '../../input/gamepad';
 import { ControllerDiagram } from './ControllerDiagram';
 import { Keycap } from './Keycap';
 import { hudLabel, hudPanel } from './hudStyle';
+import { useUiScale } from './useUiScale';
 
 interface Control {
   action: string;
@@ -65,6 +66,7 @@ function KeyboardControls() {
 /** The controls, bottom left: the controller's layout if one is connected, otherwise the keys. */
 export function ControlsHint() {
   const pad = usePadFamily();
+  const { hud } = useUiScale();
   return (
     <Box
       sx={{
@@ -79,6 +81,7 @@ export function ControlsHint() {
         px: 2,
         py: 1,
         pointerEvents: 'none',
+        zoom: hud,
       }}
     >
       {pad ? <ControllerDiagram family={pad} /> : <KeyboardControls />}

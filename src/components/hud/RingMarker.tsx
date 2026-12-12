@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Box } from '@mui/material';
 import { setRingMarkerElements } from '../../ui/ringMarker';
+import { useUiScale } from './useUiScale';
 
 /**
  * A cyan diamond over the active ring with its distance. When the ring is off-screen it sticks
@@ -10,6 +11,7 @@ export function RingMarker() {
   const root = useRef<HTMLDivElement>(null);
   const arrow = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLDivElement>(null);
+  const { hud } = useUiScale();
 
   useEffect(() => {
     if (!root.current || !arrow.current || !label.current) return;
@@ -19,7 +21,7 @@ export function RingMarker() {
 
   return (
     <Box ref={root} sx={{ position: 'absolute', left: 0, top: 0, pointerEvents: 'none', display: 'none', willChange: 'transform' }}>
-      <Box sx={{ position: 'absolute', transform: 'translate(-50%, -50%)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <Box sx={{ position: 'absolute', transform: 'translate(-50%, -50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', zoom: hud }}>
         <Box
           sx={{
             width: 18,
