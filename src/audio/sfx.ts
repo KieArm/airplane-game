@@ -64,7 +64,9 @@ export function playSfx(effect: SoundEffect): void {
 
   switch (effect) {
     case 'shot':
-      noiseBurst(ctx, out, 2200, 0.12, 0.05);
+      // A bright crack that sits above the engine's rumble, plus a short low thump for punch.
+      noiseBurst(ctx, out, 4500, 0.28, 0.06);
+      tone(ctx, out, 150, 0, 0.22, 0.06);
       break;
     case 'hit':
       noiseBurst(ctx, out, 5000, 0.2, 0.04);

@@ -26,7 +26,7 @@ import { applyDevShot, devShotFiring, markDevShotFrame } from '../dev/devShot';
 /** Longest frame we simulate in one step, so a tab switch doesn't teleport anything. */
 const MAX_FRAME_SECONDS = 0.1;
 const RING_POINTS = 100;
-const RING_TIME_BONUS = 10;
+const RING_TIME_BONUS = 15;
 /** A clean pass (near the ring's centre) scores this many times the ring's points. */
 const CLEAN_RING_FACTOR = 2;
 /** Extra radius around the plane's centre for touching targets (about half the wingspan). */

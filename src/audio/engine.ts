@@ -5,7 +5,7 @@
 const BASE_RATE = 0.85;
 const SPEED_RATE = 0.25;
 const TURBO_RATE = 0.2;
-const ENGINE_LEVEL = 0.25;
+const ENGINE_LEVEL = 0.16;
 /** Extra engine level at full turbo, as a fraction of ENGINE_LEVEL. */
 const TURBO_LEVEL = 0.15;
 const WIND_LEVEL = 0.16;

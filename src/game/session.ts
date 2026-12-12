@@ -5,7 +5,7 @@ import { publish } from '../store/store';
 
 export const START_TIME = 60;
 const MAX_TIME = 99;
-const COMBO_WINDOW = 5;
+const COMBO_WINDOW = 10;
 const MAX_MULTIPLIER = 8;
 
 interface Session {

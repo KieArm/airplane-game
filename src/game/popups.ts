@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { plane } from '../flight/planeState';
 
-// Score pop-ups: short labels ("+150", "+10s", "CLEAN!") that float up from where something was
+// Score pop-ups: short labels ("+150", "+15s", "CLEAN!") that float up from where something was
 // scored. A fixed pool: a new pop-up takes a free slot, or the oldest one if all are busy.
 // Something scored right at the plane (a ring, a balloon flown into) would be left behind the
 // chase camera within half a second, so those pop-ups ride along a little ahead of the plane.
