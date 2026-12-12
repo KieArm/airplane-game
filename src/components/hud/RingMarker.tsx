@@ -31,7 +31,7 @@ export function RingMarker() {
         />
         <Box
           ref={label}
-          sx={{ mt: 1, color: '#a8f4ff', fontSize: 13, fontWeight: 700, fontFamily: 'system-ui, sans-serif', textShadow: '0 0 4px rgba(0,0,0,0.8)' }}
+          sx={{ mt: 1, color: '#a8f4ff', whiteSpace: 'nowrap', fontSize: 13, fontWeight: 700, fontFamily: 'system-ui, sans-serif', textShadow: '0 0 4px rgba(0,0,0,0.8)' }}
         />
       </Box>
       <Box

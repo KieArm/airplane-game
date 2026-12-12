@@ -66,7 +66,7 @@ foam = max(foam, whitecap * 0.8);
 seaColor = mix(seaColor, vec3(0.82, 0.87, 0.9), foam);
 
 diffuseColor.rgb = seaColor;
-float seaRoughness = mix(0.05, 0.6, foam);
+float seaRoughness = mix(0.12, 0.6, foam);
 `;
 
 const NORMAL = /* glsl */ `
@@ -97,6 +97,13 @@ export interface SeaMaterial {
   time: IUniform<number>;
 }
 
+/**
+ * Strength of the sun's own reflection off the water. At full strength the glint is far brighter
+ * than anything else on screen and the bloom spreads it into a white blob; sky reflections are
+ * not affected.
+ */
+const SUN_GLINT = 0.3;
+
 export function createSeaMaterial(depth: SeaDepth, waveMap: Texture): SeaMaterial {
   const time: IUniform<number> = { value: 0 };
   const material = new MeshStandardMaterial({ roughness: 0.05, metalness: 0, envMapIntensity: 1 });
@@ -109,7 +116,8 @@ export function createSeaMaterial(depth: SeaDepth, waveMap: Texture): SeaMateria
     shader.fragmentShader = FRAGMENT_HEAD + shader.fragmentShader
       .replace('#include <map_fragment>', ALBEDO)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = seaRoughness;')
-      .replace('#include <normal_fragment_maps>', NORMAL);
+      .replace('#include <normal_fragment_maps>', NORMAL)
+      .replace('#include <aomap_fragment>', `reflectedLight.directSpecular *= ${SUN_GLINT.toFixed(2)};\n#include <aomap_fragment>`);
   };
   return { material, time };
 }
