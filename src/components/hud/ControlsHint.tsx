@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Box, Typography } from '@mui/material';
-import { gamepadConnected } from '../../input/gamepad';
+import type { PadFamily } from '../../input/gamepad';
+import { connectedPadFamily } from '../../input/gamepad';
 import { ControllerDiagram } from './ControllerDiagram';
 import { Keycap } from './Keycap';
 import { hudLabel, hudPanel } from './hudStyle';
@@ -23,11 +24,11 @@ const CONTROLS: Control[] = [
 
 const GAMEPAD_HINT = 'Connect a controller and press a button to see its layout here';
 
-/** Whether a controller is connected, kept up to date as pads come and go. */
-function useGamepadConnected(): boolean {
-  const [connected, setConnected] = useState(gamepadConnected);
+/** The connected controller's family (or null), kept up to date as pads come and go. */
+function usePadFamily(): PadFamily | null {
+  const [family, setFamily] = useState(connectedPadFamily);
   useEffect(() => {
-    const update = () => setConnected(gamepadConnected());
+    const update = () => setFamily(connectedPadFamily());
     window.addEventListener('gamepadconnected', update);
     window.addEventListener('gamepaddisconnected', update);
     return () => {
@@ -35,7 +36,7 @@ function useGamepadConnected(): boolean {
       window.removeEventListener('gamepaddisconnected', update);
     };
   }, []);
-  return connected;
+  return family;
 }
 
 function KeyboardControls() {
@@ -63,7 +64,7 @@ function KeyboardControls() {
 
 /** The controls, bottom left: the controller's layout if one is connected, otherwise the keys. */
 export function ControlsHint() {
-  const pad = useGamepadConnected();
+  const pad = usePadFamily();
   return (
     <Box
       sx={{
@@ -80,7 +81,7 @@ export function ControlsHint() {
         pointerEvents: 'none',
       }}
     >
-      {pad ? <ControllerDiagram /> : <KeyboardControls />}
+      {pad ? <ControllerDiagram family={pad} /> : <KeyboardControls />}
     </Box>
   );
 }

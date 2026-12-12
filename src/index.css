@@ -23,9 +23,11 @@ body {
 }
 
 /* The menu item a game controller has highlighted (useGamepadMenu). */
-.pad-focus {
-  outline: 3px solid #38e8ff;
+/* White, so it also shows on the solid cyan main button. The doubled class outranks MUI's button
+   styles (outline: 0, and the main button's own glow), which load after this file. */
+.pad-focus.pad-focus {
+  outline: 3px solid #ffffff;
   outline-offset: 3px;
   border-radius: 8px;
-  box-shadow: 0 0 16px rgba(56, 232, 255, 0.7);
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.75);
 }

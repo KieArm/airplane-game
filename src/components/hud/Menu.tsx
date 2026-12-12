@@ -5,24 +5,12 @@ import type { MenuAction } from './MenuScreen';
 import { MenuScreen } from './MenuScreen';
 import { SettingsPanel } from './SettingsPanel';
 import { AboutPanel } from './AboutPanel';
-import { Keycap } from './Keycap';
-import { isTouchDevice } from '../../input/device';
 import { shareScore } from '../../game/share';
 import { useGamepadMenu } from './useGamepadMenu';
 
 type SubScreen = 'main' | 'settings' | 'about';
 
 const SHARE_LABEL = 'Share score';
-
-/** A keyboard shortcut for the screen's main button. Not shown on touch devices. */
-function KeyHint({ keys }: { keys: string }) {
-  if (isTouchDevice) return null;
-  return (
-    <Typography variant='caption' sx={{ opacity: 0.8 }}>
-      Keyboard: <Keycap label={keys} wide={keys.length > 1} />
-    </Typography>
-  );
-}
 
 /** The title screen, pause menu and results screen, each with Settings and About. */
 export const Menu = () => {
@@ -74,9 +62,7 @@ export const Menu = () => {
           ...extras,
           { label: 'Quit to title', onClick: () => setPhase('menu') },
         ]}
-      >
-        <KeyHint keys='Esc' />
-      </MenuScreen>
+      />
     );
   }
 
@@ -92,7 +78,6 @@ export const Menu = () => {
       >
         <Typography sx={{ fontSize: 22 }}>{score.toLocaleString()} points</Typography>
         <Typography variant='body2'>{newBest ? 'New best!' : `Best: ${best.toLocaleString()}`}</Typography>
-        <KeyHint keys='R' />
       </MenuScreen>
     );
   }
@@ -106,7 +91,6 @@ export const Menu = () => {
         Course: {seed}
         {best > 0 && ` · Best: ${best.toLocaleString()}`}
       </Typography>
-      <KeyHint keys='Enter' />
     </MenuScreen>
   );
 };

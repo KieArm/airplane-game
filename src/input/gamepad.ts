@@ -10,7 +10,7 @@ const TRIGGER_THRESHOLD = 0.3;
 const MENU_STICK_THRESHOLD = 0.6;
 
 // Standard-mapping indices.
-const BUTTON = { a: 0, b: 1, rb: 5, lt: 6, rt: 7, back: 8, start: 9, up: 12, down: 13, left: 14, right: 15 } as const;
+const BUTTON = { a: 0, b: 1, lt: 6, rt: 7, back: 8, start: 9, up: 12, down: 13, left: 14, right: 15 } as const;
 const AXIS = { leftX: 0, leftY: 1, rightX: 2 } as const;
 
 /** Buttons with press handlers. up / down / left / right are the D-pad or the left stick. */
@@ -74,7 +74,7 @@ export function pollGamepad(): void {
     roll: stick(pad.axes[AXIS.leftX]),
     pitch: -stick(pad.axes[AXIS.leftY]),
     yaw: -stick(pad.axes[AXIS.rightX]),
-    fire: held(pad, BUTTON.a) || held(pad, BUTTON.rb),
+    fire: held(pad, BUTTON.a),
     turbo: held(pad, BUTTON.rt),
     brake: held(pad, BUTTON.lt),
   };
@@ -85,9 +85,17 @@ export function pollGamepad(): void {
   }
 }
 
-/** Whether a controller with the standard layout is connected. */
-export function gamepadConnected(): boolean {
-  return firstPad() !== null;
+/** Which names to show for the buttons: PlayStation pads say L2, Cross...; everything else gets Xbox's. */
+export type PadFamily = 'playstation' | 'xbox';
+
+/** Sony's USB vendor id, which browsers put in the pad's id, or a name that gives it away. */
+const PLAYSTATION_ID = /054c|dualsense|dualshock|playstation/i;
+
+/** The connected controller's family, or null when none is connected. */
+export function connectedPadFamily(): PadFamily | null {
+  const pad = firstPad();
+  if (!pad) return null;
+  return PLAYSTATION_ID.test(pad.id) ? 'playstation' : 'xbox';
 }
 
 /** The controller's state as of the last poll. */
