@@ -19,6 +19,7 @@ import HitSparks from './components/HitSparks';
 import DebrisChunks from './components/DebrisChunks';
 import GameAudio from './components/GameAudio';
 import { MotionBlur } from './components/MotionBlur';
+import ScorePopups from './components/ScorePopups';
 import WorldReady from './components/WorldReady';
 import useGameStore from './store/store';
 
@@ -46,6 +47,7 @@ export default function App() {
       <MuzzleFlashes />
       <HitSparks />
       <DebrisChunks />
+      <ScorePopups />
       <GameAudio />
       <WorldReady postProcessing={postProcessing} />
 

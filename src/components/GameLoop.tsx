@@ -14,10 +14,11 @@ import { courseSeed, createRng } from '../game/random';
 import type { Target } from '../game/targets';
 import { TARGET_KINDS, damageTarget, spawnTargets, targets, updateTargets } from '../game/targets';
 import { clearBullets, segmentHitsTarget, updateBullets, updateGun } from '../game/bullets';
-import { startRings, updateRings } from '../game/rings';
+import { CLEAN_RING_RADIUS, startRings, updateRings } from '../game/rings';
 import { addTime, awardPoints, startSession, updateSession } from '../game/session';
 import { burst, clearDebris, updateDebris } from '../game/debris';
 import { clearSparks, flashMuzzle, sparkBurst, updateSparks } from '../game/sparks';
+import { clearPopups, showPopup, updatePopups } from '../game/popups';
 import { playSfx } from '../audio/sfx';
 import useGameStore, { publish } from '../store/store';
 import { applyDevShot, devShotFiring, markDevShotFrame } from '../dev/devShot';
@@ -26,6 +27,8 @@ import { applyDevShot, devShotFiring, markDevShotFrame } from '../dev/devShot';
 const MAX_FRAME_SECONDS = 0.1;
 const RING_POINTS = 100;
 const RING_TIME_BONUS = 10;
+/** A clean pass (near the ring's centre) scores this many times the ring's points. */
+const CLEAN_RING_FACTOR = 2;
 /** Extra radius around the plane's centre for touching targets (about half the wingspan). */
 const PLANE_CONTACT_RADIUS = 4;
 const incoming = new Vector3();
@@ -38,7 +41,7 @@ let devShotPending = true;
 
 function destroyTarget(target: Target, at: Vector3): void {
   const kind = TARGET_KINDS[target.kind];
-  awardPoints(kind.points);
+  showPopup(`+${awardPoints(kind.points)}`, 'points', at);
   const big = target.kind === 'blimp';
   burst(at, target.kind === 'balloon' ? target.color : kind.debrisColor, big ? 60 : 24, big ? 30 : 18, big ? 2.2 : 1);
   playSfx(target.kind === 'balloon' ? 'pop' : 'boom');
@@ -83,11 +86,15 @@ function updatePlaying(dt: number): void {
     destroyTarget(target, target.position);
   }
 
-  if (updateRings()) {
-    awardPoints(RING_POINTS);
+  const offCentre = updateRings();
+  if (offCentre !== null) {
+    const clean = offCentre < CLEAN_RING_RADIUS;
+    const points = awardPoints(clean ? RING_POINTS * CLEAN_RING_FACTOR : RING_POINTS);
     addTime(RING_TIME_BONUS);
-    burst(plane.position, '#ffd04d', 30, 25, 0.6);
-    playSfx('ring');
+    showPopup(clean ? `CLEAN! +${points}` : `+${points}`, clean ? 'clean' : 'points', plane.position);
+    showPopup(`+${RING_TIME_BONUS}s`, 'time', plane.position, 1);
+    burst(plane.position, clean ? '#86ff8f' : '#ffd04d', clean ? 45 : 30, 25, 0.6);
+    playSfx(clean ? 'cleanRing' : 'ring');
   }
 
   if (hasHitGround()) {
@@ -121,6 +128,7 @@ export default function GameLoop() {
     clearBullets();
     clearDebris();
     clearSparks();
+    clearPopups();
     spawnTargets(rng);
     startRings(rng);
     startSession();
@@ -194,6 +202,7 @@ export default function GameLoop() {
     }
     updateDebris(dt);
     updateSparks(dt);
+    updatePopups(dt);
     updateChaseCamera(camera as PerspectiveCamera, dt);
   });
 

@@ -1,7 +1,7 @@
 // Sound effects synthesised with WebAudio: no audio files to download or license.
 // GameAudio hands over its AudioContext and output node once they exist.
 
-export type SoundEffect = 'shot' | 'hit' | 'pop' | 'boom' | 'ring';
+export type SoundEffect = 'shot' | 'hit' | 'pop' | 'boom' | 'ring' | 'cleanRing';
 
 let context: AudioContext | null = null;
 let output: AudioNode | null = null;
@@ -79,6 +79,12 @@ export function playSfx(effect: SoundEffect): void {
     case 'ring':
       tone(ctx, out, 880, 0, 0.25, 0.25);
       tone(ctx, out, 1320, 0.08, 0.2, 0.35);
+      break;
+    case 'cleanRing':
+      // The ring chime with a third, higher note on top: an arpeggio.
+      tone(ctx, out, 880, 0, 0.25, 0.25);
+      tone(ctx, out, 1320, 0.07, 0.22, 0.3);
+      tone(ctx, out, 1760, 0.14, 0.22, 0.45);
       break;
   }
 }

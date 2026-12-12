@@ -10,6 +10,8 @@ import { ISLAND_HALF_SIZE } from '../world/worldConfig';
 
 export const RING_RADIUS = 20;
 export const RING_TUBE = 1.6;
+/** Flying through within this distance of the centre is a clean pass (bonus points), metres. */
+export const CLEAN_RING_RADIUS = RING_RADIUS * 0.35;
 const MIN_AHEAD = 600;
 const MAX_AHEAD = 1000;
 /** Max angle off the line of approach for the next ring, radians. */
@@ -120,24 +122,26 @@ const toCurrent = new Vector3();
 const crossing = new Vector3();
 
 /**
- * Returns true when the plane flew through the active ring this frame (and advances the chain).
- * Tests the whole movement segment, so speed or a slow frame can't skip a ring.
+ * When the plane flew through the active ring this frame, advances the chain and returns how far
+ * from the ring's centre it crossed, metres; otherwise null. Tests the whole movement segment, so
+ * speed or a slow frame can't skip a ring.
  */
-export function updateRings(): boolean {
+export function updateRings(): number | null {
   const ring = activeRing;
   const before = ring.direction.dot(toPrevious.subVectors(plane.previousPosition, ring.centre));
   const after = ring.direction.dot(toCurrent.subVectors(plane.position, ring.centre));
-  if (before === after || Math.sign(before) === Math.sign(after)) return false;
+  if (before === after || Math.sign(before) === Math.sign(after)) return null;
 
   crossing.lerpVectors(plane.previousPosition, plane.position, before / (before - after));
-  if (crossing.distanceTo(ring.centre) >= RING_RADIUS) return false;
+  const offCentre = crossing.distanceTo(ring.centre);
+  if (offCentre >= RING_RADIUS) return null;
 
   activeRing.centre.copy(nextRing.centre);
   activeRing.direction.copy(nextRing.direction);
   activeRing.rotation.copy(nextRing.rotation);
   placeRing(nextRing, activeRing.centre, headingOf(activeRing.direction));
   ringsCleared++;
-  return true;
+  return offCentre;
 }
 
 export function distanceToRing(): number {

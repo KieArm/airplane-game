@@ -39,11 +39,20 @@ export function updateSession(dt: number): boolean {
   return session.timeLeft === 0;
 }
 
-export function awardPoints(basePoints: number): void {
+/** Adds points at the current multiplier (raising it if within the combo window). Returns the points added. */
+export function awardPoints(basePoints: number): number {
   session.multiplier = session.sinceLastScore <= COMBO_WINDOW ? Math.min(session.multiplier + 1, MAX_MULTIPLIER) : 1;
   session.sinceLastScore = 0;
-  session.score += basePoints * session.multiplier;
+  const points = basePoints * session.multiplier;
+  session.score += points;
   publishSession();
+  return points;
+}
+
+/** Share of the combo window left before the multiplier resets, 1 just after scoring down to 0. */
+export function comboRemaining(): number {
+  if (session.multiplier <= 1) return 0;
+  return Math.max(0, 1 - session.sinceLastScore / COMBO_WINDOW);
 }
 
 export function addTime(seconds: number): void {

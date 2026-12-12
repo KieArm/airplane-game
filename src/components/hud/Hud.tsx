@@ -10,6 +10,7 @@ import { ControlsHint } from './ControlsHint';
 import { RingMarker } from './RingMarker';
 import { TouchControls } from './TouchControls';
 import { FpsCounter } from './FpsCounter';
+import { ComboMeter } from './ComboMeter';
 import { isTouchDevice } from '../../input/device';
 import { glassPanel } from './glass';
 
@@ -70,14 +71,13 @@ function CornerButtons() {
 function FlightReadouts() {
   const timeLeft = useGameStore((s) => s.timeLeft);
   const score = useGameStore((s) => s.score);
-  const multiplier = useGameStore((s) => s.multiplier);
   const airspeed = useGameStore((s) => s.airspeed);
   return (
     <Box
       sx={{ ...glassPanel, position: 'absolute', top: 16, left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: 2, px: 2.5, py: 1 }}
     >
       <Readout label='Score' value={score.toLocaleString()} />
-      <Readout label='Combo' value={`x${multiplier}`} />
+      <ComboMeter />
       <Readout label='Time' value={String(timeLeft)} emphasis warn={timeLeft <= LOW_TIME} />
       <Readout label='km/h' value={String(airspeed)} />
     </Box>
