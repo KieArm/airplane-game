@@ -1,6 +1,7 @@
 import type { HeightField } from './heightField';
 import { fbm } from './noise2d';
 import { createRng } from '../game/random';
+import type { Quality } from '../store/settings';
 
 // Where the island's trees grow: in clusters on low, gentle ground, kept back from the water and
 // off the bare high rock. Always the same forest (fixed seed), like the island itself.
@@ -19,12 +20,16 @@ const CLUSTER_SCALE = 1 / 260;
 const SLOPE_STEP = 6;
 const MIN_SCALE = 0.75;
 const MAX_SCALE = 1.35;
+/** Height of the tree model at scale 1, metres (its top tier's tip, in treeGeometry.ts). */
+export const TREE_MODEL_HEIGHT = 11.4;
+/** Low quality draws this share of the trees (the list is random, so the forest thins evenly). */
+const LOW_QUALITY_SHARE = 0.5;
 
 export interface TreePlacement {
   x: number;
   y: number;
   z: number;
-  /** Size relative to the tree model (about 12 m tall at 1). */
+  /** Size relative to the tree model (TREE_MODEL_HEIGHT tall at 1). */
   scale: number;
   /** Turn about the vertical axis, radians. */
   rotation: number;
@@ -64,4 +69,9 @@ export function placeTrees(field: HeightField): TreePlacement[] {
     trees.push({ x, y: y - 1, z, scale, rotation });
   }
   return trees;
+}
+
+/** The trees drawn at a quality setting; collision uses the same ones, so none are invisible. */
+export function visibleTrees(trees: readonly TreePlacement[], quality: Quality): readonly TreePlacement[] {
+  return quality === 'low' ? trees.slice(0, Math.floor(trees.length * LOW_QUALITY_SHARE)) : trees;
 }

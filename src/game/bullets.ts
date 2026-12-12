@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 import { plane } from '../flight/planeState';
-import { groundHeight } from '../world/ground';
+import { solidHeight } from '../world/ground';
 import type { Target } from './targets';
 import { TARGET_KINDS, hitSphereCentre, targets } from './targets';
 
@@ -95,7 +95,7 @@ export function updateBullets(dt: number, onHit: (target: Target, at: Vector3, v
     bullet.position.addScaledVector(bullet.velocity, dt);
     bullet.travelled += bullet.velocity.length() * dt;
 
-    if (bullet.age > LIFETIME || bullet.position.y < groundHeight(bullet.position.x, bullet.position.z)) {
+    if (bullet.age > LIFETIME || bullet.position.y < solidHeight(bullet.position.x, bullet.position.z)) {
       bullet.active = false;
       continue;
     }

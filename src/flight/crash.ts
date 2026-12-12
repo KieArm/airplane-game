@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 import { plane } from './planeState';
-import { groundHeight } from '../world/ground';
+import { groundHeight, solidHeight } from '../world/ground';
 
 // A crash is pure show: the plane keeps some momentum, spins, and bounces along the ground
 // until it settles. The game phase has already switched to 'crashed' when this runs.
@@ -17,7 +17,7 @@ const spin = new Vector3();
 
 export function hasHitGround(): boolean {
   const { x, y, z } = plane.position;
-  return y - CRASH_CLEARANCE < groundHeight(x, z);
+  return y - CRASH_CLEARANCE < solidHeight(x, z);
 }
 
 export function startCrash(): void {

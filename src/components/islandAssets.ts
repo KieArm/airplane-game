@@ -1,5 +1,7 @@
 import type { DataTexture, MeshStandardMaterial } from 'three';
 import { createIslandShape } from '../world/islandShape';
+import type { TreePlacement } from '../world/forest';
+import { placeTrees } from '../world/forest';
 import type { DetailedTerrain } from '../world/terrainMesh';
 import { buildDetailedTerrain } from '../world/terrainMesh';
 import type { TerrainBake } from '../world/terrainBake';
@@ -17,6 +19,7 @@ const NOISE_ANISOTROPY = 16;
 export interface IslandAssets {
   terrain: DetailedTerrain;
   bake: TerrainBake;
+  trees: TreePlacement[];
   /** Tiling noise (normals in RGB, height in A), shared by the terrain and the sea. */
   noiseMap: DataTexture;
   material: MeshStandardMaterial;
@@ -33,9 +36,10 @@ export function getIslandAssets(): IslandAssets {
   if (built) return built;
   const terrain = buildDetailedTerrain(createIslandShape());
   const bake = bakeTerrainLighting(terrain.field, SUN_DIRECTION);
+  const trees = placeTrees(terrain.field);
   const noiseMap = createNoiseTexture(NOISE_SIZE, NOISE_STRENGTH);
   noiseMap.anisotropy = NOISE_ANISOTROPY;
   const material = createTerrainMaterial(bake, noiseMap);
-  built = { terrain, bake, noiseMap, material };
+  built = { terrain, bake, trees, noiseMap, material };
   return built;
 }
