@@ -1,11 +1,12 @@
+import { use } from 'react';
 import type { DataTexture, MeshStandardMaterial } from 'three';
-import { createIslandShape } from '../world/islandShape';
 import type { TreePlacement } from '../world/forest';
 import { placeTrees } from '../world/forest';
 import type { DetailedTerrain } from '../world/terrainMesh';
-import { buildDetailedTerrain } from '../world/terrainMesh';
+import { terrainFromHeights } from '../world/terrainMesh';
 import type { TerrainBake } from '../world/terrainBake';
-import { bakeTerrainLighting } from '../world/terrainBake';
+import { terrainLightingTexture } from '../world/terrainBake';
+import type { IslandBuildRequest, IslandBuildResult } from '../world/islandBuild.worker';
 import { SUN_DIRECTION } from '../world/sun';
 import { createTerrainMaterial } from './environment/terrainMaterial';
 import { createNoiseTexture } from './environment/noiseTexture';
@@ -25,21 +26,45 @@ export interface IslandAssets {
   material: MeshStandardMaterial;
 }
 
-let built: IslandAssets | null = null;
+/** Runs the island's heavy number crunching in a worker, so the page stays responsive meanwhile. */
+function buildInWorker(): Promise<IslandBuildResult> {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('../world/islandBuild.worker.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = (event: MessageEvent<IslandBuildResult>) => {
+      worker.terminate();
+      resolve(event.data);
+    };
+    worker.onerror = (event) => {
+      worker.terminate();
+      reject(new Error(`Island build failed: ${event.message}`));
+    };
+    const request: IslandBuildRequest = { sun: { x: SUN_DIRECTION.x, y: SUN_DIRECTION.y, z: SUN_DIRECTION.z } };
+    worker.postMessage(request);
+  });
+}
 
-/**
- * Builds the island once and keeps it for the page's lifetime. Not in useMemo: while models are
- * still loading, React throws away the component's memoised values and renders it again, which
- * would rebuild the island (most of a second) a second time.
- */
-export function getIslandAssets(): IslandAssets {
-  if (built) return built;
-  const terrain = buildDetailedTerrain(createIslandShape());
-  const bake = bakeTerrainLighting(terrain.field, SUN_DIRECTION);
+function assemble({ heights, lighting, bounds }: IslandBuildResult): IslandAssets {
+  const terrain = terrainFromHeights(heights, bounds);
+  const bake = terrainLightingTexture(lighting, bounds);
   const trees = placeTrees(terrain.field);
   const noiseMap = createNoiseTexture(NOISE_SIZE, NOISE_STRENGTH);
   noiseMap.anisotropy = NOISE_ANISOTROPY;
   const material = createTerrainMaterial(bake, noiseMap);
-  built = { terrain, bake, trees, noiseMap, material };
-  return built;
+  return { terrain, bake, trees, noiseMap, material };
+}
+
+let island: Promise<IslandAssets> | null = null;
+
+/**
+ * Starts building the island, once for the page's lifetime. Call it as early as possible (main.tsx
+ * does, before the first render), so the worker runs while the scripts, models and sounds load.
+ */
+export function startIslandBuild(): Promise<IslandAssets> {
+  island ??= buildInWorker().then(assemble);
+  return island;
+}
+
+/** The island's assets; suspends (inside the scene's Suspense) until they're built. */
+export function useIslandAssets(): IslandAssets {
+  return use(startIslandBuild());
 }

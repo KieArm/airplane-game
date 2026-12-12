@@ -5,8 +5,61 @@
     <link rel="icon" href="./favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>Airplane Game</title>
+    <style>
+      /* Shown from the very first paint, before the game's scripts arrive; main.tsx removes it
+         once the game's own menu is up. Plain HTML and CSS so it costs nothing to load. */
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: linear-gradient(135deg, #8bc6ec 0%, #9599e2 100%);
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        color: #fff;
+        transition: opacity 0.3s;
+      }
+      #splash.done {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #splash h1 {
+        margin: 0;
+        font-size: clamp(28px, 7vmin, 56px);
+        font-weight: 900;
+        font-style: italic;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        text-shadow: 0 0 14px rgba(56, 232, 255, 0.8), 0 2px 0 rgba(0, 0, 0, 0.3);
+      }
+      #splash .bar {
+        width: min(220px, 50vw);
+        height: 6px;
+        border-radius: 3px;
+        background: rgba(8, 20, 38, 0.35);
+        overflow: hidden;
+      }
+      #splash .bar::after {
+        content: '';
+        display: block;
+        width: 40%;
+        height: 100%;
+        border-radius: 3px;
+        background: #38e8ff;
+        box-shadow: 0 0 8px #38e8ff;
+        animation: splash-slide 1.1s ease-in-out infinite;
+      }
+      @keyframes splash-slide {
+        from { transform: translateX(-100%); }
+        to { transform: translateX(250%); }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash"><h1>Airplane Game</h1><div class="bar"></div></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

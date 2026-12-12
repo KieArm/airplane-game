@@ -1,5 +1,5 @@
-import { DataTexture, LinearFilter, RGBAFormat, Vector3 } from 'three';
-import type { HeightField } from './heightField';
+import { DataTexture, LinearFilter, RGBAFormat } from 'three';
+import type { HeightBounds, HeightField } from './heightField';
 
 /** Matches the terrain grid: finer would only interpolate the same heights. */
 const RESOLUTION = 512;
@@ -19,12 +19,19 @@ export interface TerrainBake {
   bounds: [number, number, number, number];
 }
 
+/** A direction as plain numbers, so the bake can run in a worker without three.js. */
+export interface Direction {
+  x: number;
+  y: number;
+  z: number;
+}
+
 /**
- * Bakes mountain shadows and valley occlusion into a texture over the island, by marching
- * towards the sun through the heightmap. Sampled per pixel by the terrain material, so shadow
- * edges stay smooth however big the terrain's triangles are.
+ * Bakes mountain shadows and valley occlusion over the island, by marching towards the sun
+ * through the heightmap: RGBA texels, R = sun visibility, G = ambient occlusion. Runs in the
+ * island-building worker; terrainLightingTexture turns the result into a texture.
  */
-export function bakeTerrainLighting(field: HeightField, sunDirection: Vector3): TerrainBake {
+export function bakeTerrainLightingData(field: HeightField, sunDirection: Direction): Uint8Array<ArrayBuffer> {
   const { minX, maxX, minZ, maxZ } = field.bounds;
   const width = maxX - minX;
   const depth = maxZ - minZ;
@@ -73,6 +80,17 @@ export function bakeTerrainLighting(field: HeightField, sunDirection: Vector3): 
     }
   }
 
+  return data;
+}
+
+/**
+ * The baked lighting as a texture over the island's bounds. Sampled per pixel by the terrain
+ * material, so shadow edges stay smooth however big the terrain's triangles are.
+ */
+export function terrainLightingTexture(data: Uint8Array<ArrayBuffer>, bounds: HeightBounds): TerrainBake {
+  const { minX, maxX, minZ, maxZ } = bounds;
+  const width = maxX - minX;
+  const depth = maxZ - minZ;
   const texture = new DataTexture(data, RESOLUTION, RESOLUTION, RGBAFormat);
   texture.magFilter = LinearFilter;
   texture.minFilter = LinearFilter;

@@ -100,3 +100,6 @@ export default function GameAudio() {
 
   return null;
 }
+
+// Start downloading the sounds as soon as the game's code runs, rather than when this first renders.
+useLoader.preload(AudioLoader, [MUSIC_URL, ENGINE_URL]);

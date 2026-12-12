@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { PerspectiveCamera } from '@react-three/drei';
 import { Bloom, EffectComposer, ToneMapping } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
@@ -48,7 +49,10 @@ export default function App() {
       <HitSparks />
       <DebrisChunks />
       <ScorePopups />
-      <GameAudio />
+      {/* Its own boundary, so the world (and Start) doesn't wait for the music to download. */}
+      <Suspense fallback={null}>
+        <GameAudio />
+      </Suspense>
       <WorldReady postProcessing={postProcessing} />
 
       {postProcessing && (
