@@ -4,7 +4,7 @@ import { Box, Typography } from '@mui/material';
 import useGameStore from '../../store/store';
 import { releaseTouch, touchInput } from '../../input/touch';
 import type { TouchInput } from '../../input/touch';
-import { glassPanel } from './glass';
+import { HUD_CYAN, hudDigits, hudPanel } from './hudStyle';
 
 /** Distance the stick's knob can travel from its centre, px. */
 const STICK_RANGE = 56;
@@ -54,7 +54,7 @@ function Stick() {
       onPointerMove={move}
       onPointerUp={release}
       onPointerCancel={release}
-      sx={{ ...glassPanel, position: 'absolute', left: 24, bottom: 24, width: STICK_SIZE, height: STICK_SIZE, borderRadius: '50%', touchAction: 'none' }}
+      sx={{ ...hudPanel, position: 'absolute', left: 24, bottom: 24, width: STICK_SIZE, height: STICK_SIZE, borderRadius: '50%', touchAction: 'none' }}
     >
       <Box
         sx={{
@@ -64,7 +64,9 @@ function Stick() {
           width: KNOB_SIZE,
           height: KNOB_SIZE,
           borderRadius: '50%',
-          backgroundColor: 'rgba(255, 255, 255, 0.55)',
+          backgroundColor: 'rgba(56, 232, 255, 0.45)',
+          border: `2px solid ${HUD_CYAN}`,
+          boxShadow: '0 0 12px rgba(56, 232, 255, 0.6)',
           pointerEvents: 'none',
         }}
       />
@@ -87,7 +89,7 @@ function HoldButton({ input, label, size, sx }: { input: ButtonKey; label: strin
       onPointerUp={() => set(false)}
       onPointerCancel={() => set(false)}
       sx={{
-        ...glassPanel,
+        ...hudPanel,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -96,11 +98,13 @@ function HoldButton({ input, label, size, sx }: { input: ButtonKey; label: strin
         height: size,
         borderRadius: '50%',
         touchAction: 'none',
-        backgroundColor: held ? 'rgba(255, 255, 255, 0.35)' : 'rgba(255, 255, 255, 0.12)',
+        backgroundColor: held ? 'rgba(56, 232, 255, 0.45)' : 'rgba(8, 20, 38, 0.55)',
+        borderColor: held ? HUD_CYAN : 'rgba(56, 232, 255, 0.45)',
+        boxShadow: held ? '0 0 18px rgba(56, 232, 255, 0.8)' : '0 0 12px rgba(56, 232, 255, 0.25)',
         ...sx,
       }}
     >
-      <Typography sx={{ fontWeight: 700, fontSize: size > 80 ? 18 : 13, pointerEvents: 'none' }}>{label}</Typography>
+      <Typography sx={{ ...hudDigits, fontSize: size > 80 ? 20 : 14, pointerEvents: 'none' }}>{label}</Typography>
     </Box>
   );
 }

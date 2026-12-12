@@ -8,6 +8,7 @@ import { AboutPanel } from './AboutPanel';
 import { Keycap } from './Keycap';
 import { isTouchDevice } from '../../input/device';
 import { shareScore } from '../../game/share';
+import { useGamepadMenu } from './useGamepadMenu';
 
 type SubScreen = 'main' | 'settings' | 'about';
 
@@ -37,6 +38,7 @@ export const Menu = () => {
   const [screen, setScreen] = useState<SubScreen>('main');
   const [shareLabel, setShareLabel] = useState(SHARE_LABEL);
   const [shownPhase, setShownPhase] = useState(phase);
+  useGamepadMenu();
 
   // A new phase opens on its main screen (reset during render, as React recommends over an effect).
   if (phase !== shownPhase) {

@@ -21,3 +21,11 @@ body {
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* The menu item a game controller has highlighted (useGamepadMenu). */
+.pad-focus {
+  outline: 3px solid #38e8ff;
+  outline-offset: 3px;
+  border-radius: 8px;
+  box-shadow: 0 0 16px rgba(56, 232, 255, 0.7);
+}

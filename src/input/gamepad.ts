@@ -6,12 +6,16 @@
 const DEAD_ZONE = 0.15;
 /** How far a trigger must be pulled to count as held. */
 const TRIGGER_THRESHOLD = 0.3;
+/** How far the left stick must be pushed to count as a menu up / down / left / right press. */
+const MENU_STICK_THRESHOLD = 0.6;
 
 // Standard-mapping indices.
-const BUTTON = { a: 0, back: 8, start: 9, rb: 5, lt: 6, rt: 7 } as const;
+const BUTTON = { a: 0, b: 1, rb: 5, lt: 6, rt: 7, back: 8, start: 9, up: 12, down: 13, left: 14, right: 15 } as const;
 const AXIS = { leftX: 0, leftY: 1, rightX: 2 } as const;
 
-export type GamepadButton = 'start' | 'back';
+/** Buttons with press handlers. up / down / left / right are the D-pad or the left stick. */
+export type GamepadButton = 'start' | 'back' | 'a' | 'b' | 'up' | 'down' | 'left' | 'right';
+const PRESS_BUTTONS: GamepadButton[] = ['start', 'back', 'a', 'b', 'up', 'down', 'left', 'right'];
 
 export interface GamepadInput {
   /** -1..1, + = right. */
@@ -28,8 +32,8 @@ export interface GamepadInput {
 const NO_INPUT: GamepadInput = { roll: 0, pitch: 0, yaw: 0, fire: false, turbo: false, brake: false };
 
 let current: GamepadInput = NO_INPUT;
-const wasPressed: Record<GamepadButton, boolean> = { start: false, back: false };
-const pressHandlers: Record<GamepadButton, Set<() => void>> = { start: new Set(), back: new Set() };
+const wasPressed = Object.fromEntries(PRESS_BUTTONS.map((name) => [name, false])) as Record<GamepadButton, boolean>;
+const pressHandlers = Object.fromEntries(PRESS_BUTTONS.map((name) => [name, new Set()])) as Record<GamepadButton, Set<() => void>>;
 
 function stick(value: number | undefined): number {
   if (value === undefined || Math.abs(value) < DEAD_ZONE) return 0;
@@ -40,6 +44,17 @@ function stick(value: number | undefined): number {
 function held(pad: Gamepad, index: number): boolean {
   const button = pad.buttons[index];
   return !!button && (button.pressed || button.value > TRIGGER_THRESHOLD);
+}
+
+/** Whether a button counts as down, with the left stick standing in for the D-pad. */
+function pressed(pad: Gamepad, name: GamepadButton): boolean {
+  const x = pad.axes[AXIS.leftX] ?? 0;
+  const y = pad.axes[AXIS.leftY] ?? 0;
+  if (name === 'up') return held(pad, BUTTON.up) || y < -MENU_STICK_THRESHOLD;
+  if (name === 'down') return held(pad, BUTTON.down) || y > MENU_STICK_THRESHOLD;
+  if (name === 'left') return held(pad, BUTTON.left) || x < -MENU_STICK_THRESHOLD;
+  if (name === 'right') return held(pad, BUTTON.right) || x > MENU_STICK_THRESHOLD;
+  return held(pad, BUTTON[name]);
 }
 
 function firstPad(): Gamepad | null {
@@ -63,11 +78,16 @@ export function pollGamepad(): void {
     turbo: held(pad, BUTTON.rt),
     brake: held(pad, BUTTON.lt),
   };
-  for (const name of ['start', 'back'] as const) {
-    const pressed = held(pad, BUTTON[name]);
-    if (pressed && !wasPressed[name]) pressHandlers[name].forEach((handler) => handler());
-    wasPressed[name] = pressed;
+  for (const name of PRESS_BUTTONS) {
+    const down = pressed(pad, name);
+    if (down && !wasPressed[name]) pressHandlers[name].forEach((handler) => handler());
+    wasPressed[name] = down;
   }
+}
+
+/** Whether a controller with the standard layout is connected. */
+export function gamepadConnected(): boolean {
+  return firstPad() !== null;
 }
 
 /** The controller's state as of the last poll. */

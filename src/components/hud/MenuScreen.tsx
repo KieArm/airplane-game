@@ -47,6 +47,8 @@ export function MenuScreen({ title, children, actions }: { title: string; childr
   };
   return (
     <Box
+      // Marks the open menu for controller navigation (useGamepadMenu).
+      data-menu
       sx={{
         ...hudPanel,
         borderRadius: '16px',

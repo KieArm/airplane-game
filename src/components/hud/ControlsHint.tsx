@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Box, Typography } from '@mui/material';
+import { gamepadConnected } from '../../input/gamepad';
+import { ControllerDiagram } from './ControllerDiagram';
 import { Keycap } from './Keycap';
 import { hudLabel, hudPanel } from './hudStyle';
 
@@ -18,25 +21,26 @@ const CONTROLS: Control[] = [
   { action: 'Pause', keys: [{ label: 'Esc', wide: true }] },
 ];
 
-const GAMEPAD_HINT = 'Controller: left stick steers · right stick yaws · A fire · RT turbo · LT brake · Start pauses';
+const GAMEPAD_HINT = 'Connect a controller and press a button to see its layout here';
 
-export function ControlsHint() {
+/** Whether a controller is connected, kept up to date as pads come and go. */
+function useGamepadConnected(): boolean {
+  const [connected, setConnected] = useState(gamepadConnected);
+  useEffect(() => {
+    const update = () => setConnected(gamepadConnected());
+    window.addEventListener('gamepadconnected', update);
+    window.addEventListener('gamepaddisconnected', update);
+    return () => {
+      window.removeEventListener('gamepadconnected', update);
+      window.removeEventListener('gamepaddisconnected', update);
+    };
+  }, []);
+  return connected;
+}
+
+function KeyboardControls() {
   return (
-    <Box
-      sx={{
-        ...hudPanel,
-        position: 'absolute',
-        bottom: 16,
-        left: 16,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: 0.75,
-        px: 2,
-        py: 1,
-        pointerEvents: 'none',
-      }}
-    >
+    <>
       {/* Two rows of four, to fit the corner beside the speedometer. */}
       <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, auto)', columnGap: 2, rowGap: 1 }}>
         {CONTROLS.map(({ action, keys }) => (
@@ -53,6 +57,30 @@ export function ControlsHint() {
       <Typography variant='caption' sx={{ opacity: 0.8, maxWidth: 300, textAlign: 'center', lineHeight: 1.3 }}>
         {GAMEPAD_HINT}
       </Typography>
+    </>
+  );
+}
+
+/** The controls, bottom left: the controller's layout if one is connected, otherwise the keys. */
+export function ControlsHint() {
+  const pad = useGamepadConnected();
+  return (
+    <Box
+      sx={{
+        ...hudPanel,
+        position: 'absolute',
+        bottom: 16,
+        left: 16,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 0.75,
+        px: 2,
+        py: 1,
+        pointerEvents: 'none',
+      }}
+    >
+      {pad ? <ControllerDiagram /> : <KeyboardControls />}
     </Box>
   );
 }
