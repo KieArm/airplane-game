@@ -7,6 +7,12 @@ import { groundHeight, solidHeight } from '../world/ground';
 
 /** How close (metres) the plane's centre can get to the ground before it counts as a crash. */
 export const CRASH_CLEARANCE = 2.5;
+/**
+ * How far to each side of the plane's centre a tree still hits it, metres: the fuselage and inner
+ * wings (the wingspan is about 11 m, so a wingtip brushing a tree is let off). Trees are thin, so
+ * checking the centre alone let the plane fly through their tops.
+ */
+const TREE_REACH = 3.5;
 const GRAVITY = 9.81;
 const BOUNCE = 0.35;
 const GROUND_FRICTION = 0.6;
@@ -17,7 +23,7 @@ const spin = new Vector3();
 
 export function hasHitGround(): boolean {
   const { x, y, z } = plane.position;
-  return y - CRASH_CLEARANCE < solidHeight(x, z);
+  return y - CRASH_CLEARANCE < solidHeight(x, z, TREE_REACH);
 }
 
 export function startCrash(): void {

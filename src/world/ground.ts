@@ -19,7 +19,8 @@ export function groundHeight(x: number, z: number): number {
 /**
  * Like groundHeight, but trees count too: for what should hit a tree (the plane, bullets). The
  * camera and anything resting on the ground use groundHeight, so they don't hop over every tree.
+ * `treeReach` is how far to each side a tree still counts, for something wider than a point.
  */
-export function solidHeight(x: number, z: number): number {
-  return Math.max(groundHeight(x, z), treeHeight(x, z) ?? -Infinity);
+export function solidHeight(x: number, z: number, treeReach = 0): number {
+  return Math.max(groundHeight(x, z), treeHeight(x, z, treeReach) ?? -Infinity);
 }

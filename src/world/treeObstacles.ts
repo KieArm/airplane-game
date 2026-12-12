@@ -36,17 +36,25 @@ export function setTreeObstacles(trees: readonly TreePlacement[] | null): void {
   }
 }
 
-/** Height of the tree surface at x/z, or null if no tree is there. */
-export function treeHeight(x: number, z: number): number | null {
-  const bucket = cells.get(cellKey(Math.floor(x / CELL_SIZE), Math.floor(z / CELL_SIZE)));
-  if (!bucket) return null;
+/**
+ * Highest tree surface within `reach` metres (horizontally) of x/z, or null if no tree is that
+ * close. A reach of 0 is the surface right at x/z (a bullet); the plane passes its own size.
+ */
+export function treeHeight(x: number, z: number, reach = 0): number | null {
   let highest: number | null = null;
-  for (const tree of bucket) {
-    const radius = COLLISION_RADIUS * tree.scale;
-    const distance = Math.hypot(x - tree.x, z - tree.z);
-    if (distance >= radius) continue;
-    const h = tree.y + TREE_MODEL_HEIGHT * COLLISION_TOP * tree.scale * (1 - distance / radius);
-    highest = highest === null ? h : Math.max(highest, h);
+  for (let i = Math.floor((x - reach) / CELL_SIZE); i <= Math.floor((x + reach) / CELL_SIZE); i++) {
+    for (let j = Math.floor((z - reach) / CELL_SIZE); j <= Math.floor((z + reach) / CELL_SIZE); j++) {
+      const bucket = cells.get(cellKey(i, j));
+      if (!bucket) continue;
+      for (const tree of bucket) {
+        const radius = COLLISION_RADIUS * tree.scale;
+        // The nearest point of the reach to the trunk: the cone is highest there.
+        const distance = Math.max(Math.hypot(x - tree.x, z - tree.z) - reach, 0);
+        if (distance >= radius) continue;
+        const h = tree.y + TREE_MODEL_HEIGHT * COLLISION_TOP * tree.scale * (1 - distance / radius);
+        highest = highest === null ? h : Math.max(highest, h);
+      }
+    }
   }
   return highest;
 }
