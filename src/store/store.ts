@@ -34,8 +34,6 @@ interface GameState {
   /** Saves the run's score as the best if it beats it. Returns true for a new best. */
   submitScore: () => boolean;
   newBest: boolean;
-  /** Displayed airspeed in km/h. */
-  airspeed: number;
   outOfBounds: boolean;
   settings: Settings;
   updateSettings: (changes: Partial<Settings>) => void;
@@ -67,7 +65,6 @@ const useGameStore = create<GameState>((set, get) => ({
     return newBest;
   },
   newBest: false,
-  airspeed: 0,
   outOfBounds: false,
   settings: loadSettings(),
   updateSettings: (changes) => {

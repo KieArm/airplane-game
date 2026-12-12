@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react';
 import { Box, Typography } from '@mui/material';
 import useGameStore from '../../store/store';
 import { comboRemaining } from '../../game/session';
+import { HUD_GOLD, hudDigits, hudLabel } from './hudStyle';
 
-const COMBO_COLOR = '#ffd34d';
-const BAR_WIDTH = 64;
+const BAR_WIDTH = 72;
 
 /**
  * The combo multiplier, big and gold once it's above x1 (it pops each time it rises), with a bar
@@ -28,17 +28,14 @@ export function ComboMeter() {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: BAR_WIDTH }}>
-      <Typography variant='overline' sx={{ lineHeight: 1.4 }}>
-        Combo
-      </Typography>
+      <Typography sx={hudLabel}>Combo</Typography>
       <Typography
         // A new key restarts the pop animation each time the multiplier changes.
         key={multiplier}
         sx={{
-          fontSize: active ? 26 : 20,
-          fontWeight: active ? 800 : 500,
-          color: active ? COMBO_COLOR : 'inherit',
-          lineHeight: 1.1,
+          ...hudDigits,
+          fontSize: 28,
+          color: active ? HUD_GOLD : 'white',
           animation: active ? 'comboPop 0.3s ease-out' : 'none',
           '@keyframes comboPop': {
             '0%': { transform: 'scale(1.6)' },
@@ -49,7 +46,7 @@ export function ComboMeter() {
         x{multiplier}
       </Typography>
       <Box sx={{ width: BAR_WIDTH, height: 4, mt: 0.5, borderRadius: 2, backgroundColor: 'rgba(255, 255, 255, 0.2)', overflow: 'hidden' }}>
-        <Box ref={bar} sx={{ height: '100%', width: 0, backgroundColor: COMBO_COLOR }} />
+        <Box ref={bar} sx={{ height: '100%', width: 0, backgroundColor: HUD_GOLD, boxShadow: `0 0 6px ${HUD_GOLD}` }} />
       </Box>
     </Box>
   );

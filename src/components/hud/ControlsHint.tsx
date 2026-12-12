@@ -1,6 +1,6 @@
 import { Box, Typography } from '@mui/material';
 import { Keycap } from './Keycap';
-import { glassPanel } from './glass';
+import { hudLabel, hudPanel } from './hudStyle';
 
 interface Control {
   action: string;
@@ -24,25 +24,24 @@ export function ControlsHint() {
   return (
     <Box
       sx={{
-        ...glassPanel,
+        ...hudPanel,
         position: 'absolute',
         bottom: 16,
-        left: '50%',
-        transform: 'translateX(-50%)',
+        left: 16,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         gap: 0.75,
         px: 2,
         py: 1,
+        pointerEvents: 'none',
       }}
     >
-      <Box sx={{ display: 'flex', gap: 2 }}>
+      {/* Two rows of four, to fit the corner beside the speedometer. */}
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, auto)', columnGap: 2, rowGap: 1 }}>
         {CONTROLS.map(({ action, keys }) => (
           <Box key={action} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5 }}>
-            <Typography variant='overline' sx={{ lineHeight: 1.2 }}>
-              {action}
-            </Typography>
+            <Typography sx={hudLabel}>{action}</Typography>
             <Box sx={{ display: 'flex', gap: 0.5 }}>
               {keys.map((key) => (
                 <Keycap key={key.label} {...key} />
@@ -51,7 +50,7 @@ export function ControlsHint() {
           </Box>
         ))}
       </Box>
-      <Typography variant='caption' sx={{ opacity: 0.8 }}>
+      <Typography variant='caption' sx={{ opacity: 0.8, maxWidth: 300, textAlign: 'center', lineHeight: 1.3 }}>
         {GAMEPAD_HINT}
       </Typography>
     </Box>

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Box, Link, Typography } from '@mui/material';
 import { MenuScreen } from './MenuScreen';
 
-const linkStyle = { color: '#ffe08a' };
+const linkStyle = { color: '#7af0ff' };
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
   return (

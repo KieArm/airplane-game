@@ -1,5 +1,5 @@
 import type { MouseEvent } from 'react';
-import { Box, IconButton, Typography } from '@mui/material';
+import { Box, Divider, IconButton, Typography } from '@mui/material';
 import PauseIcon from '@mui/icons-material/Pause';
 import MusicNoteIcon from '@mui/icons-material/MusicNote';
 import MusicOffIcon from '@mui/icons-material/MusicOff';
@@ -10,38 +10,20 @@ import { ControlsHint } from './ControlsHint';
 import { RingMarker } from './RingMarker';
 import { TouchControls } from './TouchControls';
 import { FpsCounter } from './FpsCounter';
-import { ComboMeter } from './ComboMeter';
+import { ScoreBoard } from './ScoreBoard';
+import { Speedometer } from './Speedometer';
 import { isTouchDevice } from '../../input/device';
-import { glassPanel } from './glass';
+import { hudPanel } from './hudStyle';
 
-/** Seconds left at which the clock turns red. */
-const LOW_TIME = 10;
-
-interface ReadoutProps {
-  label: string;
-  value: string;
-  emphasis?: boolean;
-  warn?: boolean;
-}
-
-function Readout({ label, value, emphasis = false, warn = false }: ReadoutProps) {
-  return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: 64 }}>
-      <Typography variant='overline' sx={{ lineHeight: 1.4 }}>
-        {label}
-      </Typography>
-      <Typography sx={{ fontSize: emphasis ? 30 : 20, fontWeight: emphasis ? 700 : 500, color: warn ? '#ff6b5e' : 'inherit', lineHeight: 1.1 }}>
-        {value}
-      </Typography>
-    </Box>
-  );
-}
-
-/** Pause and quick sound toggles. Buttons blur after a click so they can't steal Space from the guns. */
+/**
+ * FPS, pause and quick sound toggles, top right. Buttons blur after a click so they can't steal
+ * Space from the guns.
+ */
 function CornerButtons() {
   const inRun = useGameStore((s) => s.phase === 'playing');
   const music = useGameStore((s) => s.settings.music);
   const sound = useGameStore((s) => s.settings.sound);
+  const showFps = useGameStore((s) => s.settings.showFps);
   const updateSettings = useGameStore((s) => s.updateSettings);
   const togglePause = useGameStore((s) => s.togglePause);
 
@@ -52,7 +34,13 @@ function CornerButtons() {
   const iconStyle = { color: 'white' };
 
   return (
-    <Box sx={{ position: 'absolute', top: 12, right: 12, display: 'flex', gap: 0.5 }}>
+    <Box sx={{ ...hudPanel, position: 'absolute', top: 12, right: 12, display: 'flex', alignItems: 'center', gap: 0.25, px: 0.5 }}>
+      {showFps && (
+        <>
+          <FpsCounter />
+          <Divider orientation='vertical' flexItem sx={{ borderColor: 'rgba(56, 232, 255, 0.35)', my: 1 }} />
+        </>
+      )}
       {inRun && (
         <IconButton onClick={blurAfter(togglePause)} aria-label='Pause'>
           <PauseIcon sx={iconStyle} />
@@ -68,34 +56,25 @@ function CornerButtons() {
   );
 }
 
-function FlightReadouts() {
-  const timeLeft = useGameStore((s) => s.timeLeft);
-  const score = useGameStore((s) => s.score);
-  const airspeed = useGameStore((s) => s.airspeed);
-  return (
-    <Box
-      sx={{ ...glassPanel, position: 'absolute', top: 16, left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: 2, px: 2.5, py: 1 }}
-    >
-      <Readout label='Score' value={score.toLocaleString()} />
-      <ComboMeter />
-      <Readout label='Time' value={String(timeLeft)} emphasis warn={timeLeft <= LOW_TIME} />
-      <Readout label='km/h' value={String(airspeed)} />
-    </Box>
-  );
-}
-
 export const Hud = () => {
   const phase = useGameStore((s) => s.phase);
   const outOfBounds = useGameStore((s) => s.outOfBounds && s.phase === 'playing');
   const inRun = phase === 'playing' || phase === 'paused';
+  const controlsInFlight = useGameStore((s) => s.settings.controlsInFlight);
+  const showControls = !isTouchDevice && (phase !== 'playing' || controlsInFlight);
   return (
     <>
-      <FpsCounter />
       <CornerButtons />
-      {inRun && <FlightReadouts />}
+      {inRun && <ScoreBoard />}
+      {phase === 'playing' && (
+        // Phones keep the bottom corners for the stick and buttons, so the dial goes top left there.
+        <Box sx={isTouchDevice ? { position: 'absolute', top: 12, left: 12 } : { position: 'absolute', bottom: 16, left: '50%', transform: 'translateX(-50%)' }}>
+          <Speedometer compact={isTouchDevice} />
+        </Box>
+      )}
       <RingMarker />
       {isTouchDevice && <TouchControls />}
-      {!isTouchDevice && phase !== 'playing' && <ControlsHint />}
+      {showControls && <ControlsHint />}
       {outOfBounds && (
         <Box sx={{ position: 'absolute', top: '30%', left: '50%', transform: 'translate(-50%, -50%)' }}>
           <Typography sx={{ color: 'white', fontSize: '24px', textShadow: '0 0 8px rgba(0,0,0,0.6)' }}>Turn back!</Typography>

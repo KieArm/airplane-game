@@ -62,7 +62,7 @@ function updatePlaying(dt: number): void {
   const controls = readControls();
   const outOfBounds = updateFlight(dt, controls);
   recordGhostFrame(dt);
-  publish({ airspeed: Math.round((plane.airspeed * 3.6) / 5) * 5, outOfBounds });
+  publish({ outOfBounds });
 
   const firedFrom = updateGun(dt, controls.fire);
   if (firedFrom >= 0) {

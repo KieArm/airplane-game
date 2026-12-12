@@ -13,6 +13,10 @@ export interface Settings {
   motionBlur: boolean;
   /** Show a see-through plane flying your best run on this course. */
   ghost: boolean;
+  /** Frames per second, top right. */
+  showFps: boolean;
+  /** The keyboard controls in the bottom-left corner while flying (always shown on the menus). */
+  controlsInFlight: boolean;
   quality: Quality;
 }
 
@@ -24,6 +28,8 @@ export const DEFAULT_SETTINGS: Settings = {
   invertPitch: false,
   motionBlur: true,
   ghost: true,
+  showFps: true,
+  controlsInFlight: false,
   quality: isTouchDevice ? 'low' : 'high',
 };
 

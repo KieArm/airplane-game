@@ -2,6 +2,19 @@ import { Box, FormControlLabel, Switch, ToggleButton, ToggleButtonGroup, Typogra
 import useGameStore from '../../store/store';
 import type { Quality, Settings } from '../../store/settings';
 import { MenuScreen } from './MenuScreen';
+import { HUD_CYAN } from './hudStyle';
+
+/** Switches and choices in the HUD's cyan rather than the theme's blue. */
+const cyanSwitch = {
+  '& .MuiSwitch-switchBase.Mui-checked': { color: HUD_CYAN },
+  '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': { backgroundColor: HUD_CYAN },
+};
+const cyanToggle = {
+  color: 'white',
+  px: 1.5,
+  borderColor: 'rgba(56, 232, 255, 0.4)',
+  '&.Mui-selected, &.Mui-selected:hover': { color: '#06263a', backgroundColor: HUD_CYAN, fontWeight: 800 },
+};
 
 type SwitchKey = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings];
 
@@ -11,6 +24,8 @@ const SWITCHES: { key: SwitchKey; label: string }[] = [
   { key: 'invertPitch', label: 'Invert pitch (up pulls the nose up)' },
   { key: 'motionBlur', label: 'Motion blur on turbo' },
   { key: 'ghost', label: 'Ghost of your best run' },
+  { key: 'showFps', label: 'Show FPS' },
+  { key: 'controlsInFlight', label: 'Show controls while flying' },
 ];
 
 interface ChoiceProps<T extends string> {
@@ -26,7 +41,7 @@ function Choice<T extends string>({ label, value, options, onChange }: ChoicePro
       <Typography>{label}</Typography>
       <ToggleButtonGroup exclusive size='small' value={value} onChange={(_, next: T | null) => next && onChange(next)}>
         {options.map((option) => (
-          <ToggleButton key={option.value} value={option.value} sx={{ color: 'white', px: 1.5 }}>
+          <ToggleButton key={option.value} value={option.value} sx={cyanToggle}>
             {option.label}
           </ToggleButton>
         ))}
@@ -47,7 +62,7 @@ export function SettingsPanel({ onBack }: { onBack: () => void }) {
           sx={{ justifyContent: 'space-between', ml: 0, textAlign: 'left' }}
           labelPlacement='start'
           label={label}
-          control={<Switch checked={settings[key]} onChange={(_, checked) => updateSettings({ [key]: checked })} />}
+          control={<Switch sx={cyanSwitch} checked={settings[key]} onChange={(_, checked) => updateSettings({ [key]: checked })} />}
         />
       ))}
       <Choice<Quality>
