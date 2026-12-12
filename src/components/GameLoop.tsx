@@ -93,7 +93,7 @@ function updatePlaying(dt: number): void {
     addTime(RING_TIME_BONUS);
     showPopup(clean ? `CLEAN! +${points}` : `+${points}`, clean ? 'clean' : 'points', plane.position);
     showPopup(`+${RING_TIME_BONUS}s`, 'time', plane.position, 1);
-    burst(plane.position, clean ? '#86ff8f' : '#ffd04d', clean ? 45 : 30, 25, 0.6);
+    burst(plane.position, clean ? '#86ff8f' : '#5ef0ff', clean ? 45 : 30, 25, 0.6);
     playSfx(clean ? 'cleanRing' : 'ring');
   }
 

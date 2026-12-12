@@ -3,7 +3,7 @@ import { Box } from '@mui/material';
 import { setRingMarkerElements } from '../../ui/ringMarker';
 
 /**
- * A gold diamond over the active ring with its distance. When the ring is off-screen it sticks
+ * A cyan diamond over the active ring with its distance. When the ring is off-screen it sticks
  * to the screen edge, with an arrow pointing the way. Positioned by RingMarkerTracker each frame.
  */
 export function RingMarker() {
@@ -25,13 +25,13 @@ export function RingMarker() {
             width: 18,
             height: 18,
             transform: 'rotate(45deg)',
-            border: '3px solid #ffcf4d',
-            boxShadow: '0 0 8px rgba(255, 190, 60, 0.9)',
+            border: '3px solid #38e8ff',
+            boxShadow: '0 0 8px rgba(56, 232, 255, 0.9)',
           }}
         />
         <Box
           ref={label}
-          sx={{ mt: 1, color: '#ffe08a', fontSize: 13, fontWeight: 700, fontFamily: 'system-ui, sans-serif', textShadow: '0 0 4px rgba(0,0,0,0.8)' }}
+          sx={{ mt: 1, color: '#a8f4ff', fontSize: 13, fontWeight: 700, fontFamily: 'system-ui, sans-serif', textShadow: '0 0 4px rgba(0,0,0,0.8)' }}
         />
       </Box>
       <Box
@@ -42,9 +42,9 @@ export function RingMarker() {
           height: 0,
           borderTop: '10px solid transparent',
           borderBottom: '10px solid transparent',
-          borderLeft: '16px solid #ffcf4d',
+          borderLeft: '16px solid #38e8ff',
           transform: 'translate(-50%, -50%)',
-          filter: 'drop-shadow(0 0 4px rgba(255, 190, 60, 0.9))',
+          filter: 'drop-shadow(0 0 4px rgba(56, 232, 255, 0.9))',
         }}
       />
     </Box>

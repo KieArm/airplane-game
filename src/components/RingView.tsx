@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, CircleGeometry, CylinderGeometry, TorusGeometry } from 'three';
-import type { Group } from 'three';
+import type { Group, ShaderMaterial } from 'three';
 import type { Ring } from '../game/rings';
 import { RING_RADIUS, RING_TUBE, activeRing, nextRing } from '../game/rings';
 import useGameStore from '../store/store';
-import { createRingLampTexture } from './effects/ringLamps';
+import { HOLOGRAM_COLOR, createHologramFrameMaterial } from './effects/hologramFrame';
+import { createHologramMembraneMaterial } from './effects/hologramMembrane';
 
 /** Height of the light beam above the active ring, so it can be spotted from far away. */
 const BEAM_HEIGHT = 700;
-/** How fast the lamps chase around the active ring: texture tiles (three lamps each) per second. */
-const CHASE_SPEED = 2;
+/** Width of the band of inward-flowing chevrons inside the active ring, metres. */
+const CHEVRON_BAND = 6;
+/** Brightness of the next-ring preview's frame, against 1 for the active ring. */
+const PREVIEW_STRENGTH = 0.35;
 
 interface Geometries {
   torus: TorusGeometry;
@@ -24,7 +27,7 @@ function useRingGeometries(): Geometries {
     beam.translate(0, BEAM_HEIGHT / 2, 0);
     return {
       torus: new TorusGeometry(RING_RADIUS, RING_TUBE, 20, 96),
-      disc: new CircleGeometry(RING_RADIUS - RING_TUBE, 48),
+      disc: new CircleGeometry(RING_RADIUS - RING_TUBE, 64),
       beam,
     };
   }, []);
@@ -39,6 +42,32 @@ function useRingGeometries(): Geometries {
   return geometries;
 }
 
+interface Materials {
+  frame: ShaderMaterial;
+  membrane: ShaderMaterial;
+  preview: ShaderMaterial;
+}
+
+function useRingMaterials(): Materials {
+  const materials = useMemo<Materials>(
+    () => ({
+      frame: createHologramFrameMaterial(1),
+      membrane: createHologramMembraneMaterial(RING_RADIUS - RING_TUBE, CHEVRON_BAND),
+      preview: createHologramFrameMaterial(PREVIEW_STRENGTH),
+    }),
+    []
+  );
+  useEffect(
+    () => () => {
+      materials.frame.dispose();
+      materials.membrane.dispose();
+      materials.preview.dispose();
+    },
+    [materials]
+  );
+  return materials;
+}
+
 function placeAt(group: Group | null, ring: Ring): void {
   if (!group) return;
   group.position.copy(ring.centre);
@@ -46,8 +75,8 @@ function placeAt(group: Group | null, ring: Ring): void {
 }
 
 /**
- * The active ring (gold, pulsing, lamps chasing around it, a beam of light above it) and a dim
- * silver preview of the next.
+ * The active ring as a hologram gate (a glowing cyan frame, chevrons flowing in towards the centre,
+ * a beam of light above it) and a dim preview of the next.
  */
 export default function RingView() {
   const playing = useGameStore((s) => s.phase === 'playing' || s.phase === 'paused');
@@ -55,37 +84,32 @@ export default function RingView() {
   const next = useRef<Group>(null);
   const beam = useRef<Group>(null);
   const { torus, disc, beam: beamGeometry } = useRingGeometries();
-  const lamps = useMemo(() => createRingLampTexture(), []);
-  useEffect(() => () => lamps.dispose(), [lamps]);
+  const { frame, membrane, preview } = useRingMaterials();
 
   useFrame(({ clock }) => {
-    lamps.offset.x = clock.elapsedTime * CHASE_SPEED;
+    const time = clock.elapsedTime;
+    frame.uniforms.uTime.value = time;
+    membrane.uniforms.uTime.value = time;
+    preview.uniforms.uTime.value = time;
     placeAt(active.current, activeRing);
     placeAt(next.current, nextRing);
-    if (active.current) active.current.scale.setScalar(1 + Math.sin(clock.elapsedTime * 4) * 0.04);
+    if (active.current) active.current.scale.setScalar(1 + Math.sin(time * 4) * 0.03);
     if (beam.current) beam.current.position.copy(activeRing.centre);
   });
 
   return (
     <group visible={playing}>
       <group ref={active}>
-        {/* Polished gold, lit and shadowed by the sun, with chasing lamps bright enough to glow. */}
-        <mesh geometry={torus} castShadow receiveShadow>
-          <meshStandardMaterial color='#e2a43a' metalness={0.85} roughness={0.3} emissive='#ffd27a' emissiveMap={lamps} emissiveIntensity={6} />
-        </mesh>
-        <mesh geometry={disc}>
-          <meshBasicMaterial color='#ffd970' transparent opacity={0.12} side={2} depthWrite={false} blending={AdditiveBlending} toneMapped={false} />
-        </mesh>
+        <mesh geometry={torus} material={frame} />
+        <mesh geometry={disc} material={membrane} />
       </group>
       <group ref={beam}>
         <mesh geometry={beamGeometry}>
-          <meshBasicMaterial color='#ffcc55' transparent opacity={0.18} side={2} depthWrite={false} blending={AdditiveBlending} fog={false} toneMapped={false} />
+          <meshBasicMaterial color={HOLOGRAM_COLOR} transparent opacity={0.18} side={2} depthWrite={false} blending={AdditiveBlending} fog={false} toneMapped={false} />
         </mesh>
       </group>
       <group ref={next} scale={0.8}>
-        <mesh geometry={torus} castShadow receiveShadow>
-          <meshStandardMaterial color='#9fb7c9' metalness={0.7} roughness={0.4} emissive='#bcd4e6' emissiveMap={lamps} emissiveIntensity={0.8} transparent opacity={0.75} />
-        </mesh>
+        <mesh geometry={torus} material={preview} />
       </group>
     </group>
   );
