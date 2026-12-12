@@ -15,6 +15,11 @@ const BALLOON_TINTED_MATERIAL = 'EnvelopeTint';
 /** The burner flame: it flickers, and keeps its own glow when the rest of the model flashes. */
 const FLAME_MATERIAL = 'Flame';
 const FLASH_COLOR = new Color('#ffffff');
+/** Hit flash brightness: above the bloom threshold, so a hit glows. */
+const FLASH_INTENSITY = 2.5;
+/** The blimp's propellers (named in the model), and how fast they turn, radians per second. */
+const PROPELLER_PREFIX = 'Blimp_prop';
+const PROPELLER_SPIN = 25;
 const NO_EMISSION = new Color('#000000');
 
 interface Instance {
@@ -23,6 +28,7 @@ interface Instance {
   materials: MeshStandardMaterial[];
   tinted: MeshStandardMaterial[];
   flame: Object3D | null;
+  propellers: Object3D[];
 }
 
 /** A copy of the model with its own materials, so each target can flash and be tinted separately. */
@@ -31,8 +37,10 @@ function instantiate(scene: Object3D): Instance {
   const materials: MeshStandardMaterial[] = [];
   const tinted: MeshStandardMaterial[] = [];
   let flame: Object3D | null = null;
+  const propellers: Object3D[] = [];
   root.traverse((child) => {
     if (!(child instanceof Mesh)) return;
+    if (child.name.startsWith(PROPELLER_PREFIX)) propellers.push(child);
     const material = (child.material as MeshStandardMaterial).clone();
     child.material = material;
     if (material.name === FLAME_MATERIAL) {
@@ -43,7 +51,7 @@ function instantiate(scene: Object3D): Instance {
     materials.push(material);
     if (material.name === BALLOON_TINTED_MATERIAL) tinted.push(material);
   });
-  return { root, materials, tinted, flame };
+  return { root, materials, tinted, flame, propellers };
 }
 
 function TargetModel({ index, kind }: { index: number; kind: TargetKind }) {
@@ -53,7 +61,7 @@ function TargetModel({ index, kind }: { index: number; kind: TargetKind }) {
   const appliedColor = useRef('');
   const flashing = useRef(false);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     const target = targets[index];
     if (!group.current || !target) return;
     group.current.visible = target.alive;
@@ -64,6 +72,8 @@ function TargetModel({ index, kind }: { index: number; kind: TargetKind }) {
       const t = clock.elapsedTime * 9 + index * 1.3;
       instance.flame.scale.y = 0.7 + 0.45 * Math.abs(Math.sin(t) * Math.sin(t * 1.73));
     }
+    // The propellers' hubs are their origins; they turn about the blimp's long axis (local z).
+    for (const propeller of instance.propellers) propeller.rotation.z += PROPELLER_SPIN * delta;
 
     group.current.position.copy(target.position);
     group.current.rotation.y = target.heading;
@@ -75,7 +85,10 @@ function TargetModel({ index, kind }: { index: number; kind: TargetKind }) {
     const flash = target.flash > 0;
     if (flash !== flashing.current) {
       flashing.current = flash;
-      for (const material of instance.materials) material.emissive.copy(flash ? FLASH_COLOR : NO_EMISSION);
+      for (const material of instance.materials) {
+        material.emissive.copy(flash ? FLASH_COLOR : NO_EMISSION);
+        material.emissiveIntensity = flash ? FLASH_INTENSITY : 1;
+      }
     }
   });
 

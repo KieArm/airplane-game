@@ -209,7 +209,8 @@ export function hitSphereCentre(target: Target, sphereIndex: number): Vector3 {
 export function damageTarget(target: Target, amount = 1): boolean {
   if (!target.alive) return false;
   target.health -= amount;
-  target.flash = 0.12;
+  // Blimps take many hits, so each one flashes a little longer to read clearly.
+  target.flash = target.kind === 'blimp' ? 0.2 : 0.12;
   if (target.health > 0) return false;
   target.alive = false;
   target.respawnIn = RESPAWN_DELAY;
