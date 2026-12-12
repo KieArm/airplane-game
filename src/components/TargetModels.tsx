@@ -7,18 +7,22 @@ import type { TargetKind } from '../game/targets';
 import { TARGET_KINDS, targets } from '../game/targets';
 
 const MODEL_URLS: Record<TargetKind, string> = {
-  balloon: './models/props/balloon.glb',
+  balloon: './models/props/hot-air-balloon.glb',
   blimp: './models/props/blimp.glb',
 };
-/** Material in the balloon model that takes each balloon's colour. */
-const BALLOON_TINTED_MATERIAL = 'BalloonRed';
+/** Material in the balloon model that takes each balloon's colour (the other panels stay cream). */
+const BALLOON_TINTED_MATERIAL = 'EnvelopeTint';
+/** The burner flame: it flickers, and keeps its own glow when the rest of the model flashes. */
+const FLAME_MATERIAL = 'Flame';
 const FLASH_COLOR = new Color('#ffffff');
 const NO_EMISSION = new Color('#000000');
 
 interface Instance {
   root: Object3D;
+  /** Materials the white hit flash applies to. */
   materials: MeshStandardMaterial[];
   tinted: MeshStandardMaterial[];
+  flame: Object3D | null;
 }
 
 /** A copy of the model with its own materials, so each target can flash and be tinted separately. */
@@ -26,15 +30,20 @@ function instantiate(scene: Object3D): Instance {
   const root = scene.clone(true);
   const materials: MeshStandardMaterial[] = [];
   const tinted: MeshStandardMaterial[] = [];
+  let flame: Object3D | null = null;
   root.traverse((child) => {
     if (!(child instanceof Mesh)) return;
     const material = (child.material as MeshStandardMaterial).clone();
     child.material = material;
+    if (material.name === FLAME_MATERIAL) {
+      flame = child;
+      return;
+    }
     child.castShadow = true;
     materials.push(material);
     if (material.name === BALLOON_TINTED_MATERIAL) tinted.push(material);
   });
-  return { root, materials, tinted };
+  return { root, materials, tinted, flame };
 }
 
 function TargetModel({ index, kind }: { index: number; kind: TargetKind }) {
@@ -44,11 +53,17 @@ function TargetModel({ index, kind }: { index: number; kind: TargetKind }) {
   const appliedColor = useRef('');
   const flashing = useRef(false);
 
-  useFrame(() => {
+  useFrame(({ clock }) => {
     const target = targets[index];
     if (!group.current || !target) return;
     group.current.visible = target.alive;
     if (!target.alive) return;
+
+    if (instance.flame) {
+      // Two out-of-step waves make an irregular flicker; the index keeps balloons out of sync.
+      const t = clock.elapsedTime * 9 + index * 1.3;
+      instance.flame.scale.y = 0.7 + 0.45 * Math.abs(Math.sin(t) * Math.sin(t * 1.73));
+    }
 
     group.current.position.copy(target.position);
     group.current.rotation.y = target.heading;
