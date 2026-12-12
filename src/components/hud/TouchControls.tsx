@@ -10,9 +10,9 @@ import { useUiScale } from './useUiScale';
 // Sizes and gaps in px at full size; they're multiplied by the touch scale (useUiScale), so the
 // stick and buttons shrink on short screens but stay big enough for a thumb.
 /** Distance the stick's knob can travel from its centre. */
-const STICK_RANGE = 56;
-const STICK_SIZE = 150;
-const KNOB_SIZE = 64;
+const STICK_RANGE = 72;
+const STICK_SIZE = 190;
+const KNOB_SIZE = 72;
 const EDGE_GAP = 24;
 const FIRE_SIZE = 110;
 const SMALL_BUTTON_SIZE = 72;
