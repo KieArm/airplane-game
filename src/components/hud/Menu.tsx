@@ -5,12 +5,9 @@ import type { MenuAction } from './MenuScreen';
 import { MenuScreen } from './MenuScreen';
 import { SettingsPanel } from './SettingsPanel';
 import { AboutPanel } from './AboutPanel';
-import { shareScore } from '../../game/share';
 import { useGamepadMenu } from './useGamepadMenu';
 
 type SubScreen = 'main' | 'settings' | 'about';
-
-const SHARE_LABEL = 'Share score';
 
 /** The title screen, pause menu and results screen, each with Settings and About. */
 export const Menu = () => {
@@ -24,7 +21,6 @@ export const Menu = () => {
   const seed = useGameStore((s) => s.seed);
   const worldReady = useGameStore((s) => s.worldReady);
   const [screen, setScreen] = useState<SubScreen>('main');
-  const [shareLabel, setShareLabel] = useState(SHARE_LABEL);
   const [shownPhase, setShownPhase] = useState(phase);
   useGamepadMenu();
 
@@ -32,15 +28,7 @@ export const Menu = () => {
   if (phase !== shownPhase) {
     setShownPhase(phase);
     setScreen('main');
-    setShareLabel(SHARE_LABEL);
   }
-
-  const share = () => {
-    void shareScore(score, seed).then((result) => {
-      if (result === 'copied') setShareLabel('Link copied');
-      if (result === 'failed') setShareLabel("Couldn't share");
-    });
-  };
 
   if (phase === 'playing') return null;
   const back = () => setScreen('main');
@@ -72,7 +60,6 @@ export const Menu = () => {
         title={phase === 'crashed' ? 'Crashed!' : "Time's up!"}
         actions={[
           { label: 'Play again', onClick: startRun, primary: true },
-          { label: shareLabel, onClick: share },
           { label: 'Title screen', onClick: () => setPhase('menu') },
         ]}
       >
