@@ -4,7 +4,44 @@
     <meta charset="UTF-8" />
     <link rel="icon" href="./favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>Airplane Game</title>
+    <title>Airplane Game – Free Browser Flying Game</title>
+    <meta name="description" content="A free arcade flying game in your browser. Fly a P-51 Mustang around a snowy island, thread hologram rings for extra time, shoot down hot-air balloons and blimps, and chain combos. A new course every day; play with keyboard, controller or touch." />
+    <link rel="canonical" href="https://www.kierana.dev/airplane-game/" />
+    <meta name="theme-color" content="#8bc6ec" />
+    <!-- Link previews. The image is the title screen (public/og-image.png); urls must be absolute. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Airplane Game" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:url" content="https://www.kierana.dev/airplane-game/" />
+    <meta property="og:title" content="Airplane Game – Free Browser Flying Game" />
+    <meta property="og:description" content="Fly a P-51 around a snowy island: thread rings for time, shoot balloons and blimps for points, chain combos. A new course every day." />
+    <meta property="og:image" content="https://www.kierana.dev/airplane-game/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Airplane Game's title screen over a snowy island in the sea" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        "name": "Airplane Game",
+        "url": "https://www.kierana.dev/airplane-game/",
+        "image": "https://www.kierana.dev/airplane-game/og-image.png",
+        "description": "A free arcade flying game in the browser. Fly a P-51 Mustang around a snowy island, thread hologram rings for extra time, shoot down hot-air balloons and blimps for points, and chain them into combos. Everyone flies the same course each day.",
+        "genre": ["Arcade", "Flight"],
+        "gamePlatform": "Web browser",
+        "playMode": "SinglePlayer",
+        "applicationCategory": "Game",
+        "operatingSystem": "Any"
+      }
+    </script>
+    <!-- Without JavaScript the game can't run: stop the loading bar and show the note in #splash. -->
+    <noscript>
+      <style>
+        #splash .bar { display: none; }
+        #splash p { max-width: 32em; margin: 0 24px 12px; text-align: center; line-height: 1.5; }
+      </style>
+    </noscript>
     <style>
       /* Shown from the very first paint, before the game's scripts arrive; main.tsx removes it
          once the game's own menu is up. Plain HTML and CSS so it costs nothing to load. */
@@ -59,7 +96,14 @@
     </style>
   </head>
   <body>
-    <div id="splash"><h1>Airplane Game</h1><div class="bar"></div></div>
+    <div id="splash">
+      <h1>Airplane Game</h1>
+      <div class="bar"></div>
+      <noscript>
+        <p>A free arcade flying game: fly a P-51 Mustang around a snowy island, thread the hologram rings for extra time, and shoot down hot-air balloons and blimps for points. A new course every day.</p>
+        <p>It needs JavaScript and WebGL, so turn JavaScript on to play.</p>
+      </noscript>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
